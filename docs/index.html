@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katalog Produk — GlowCare Official Store</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link href="assets/css/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- Navbar Utama -->
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+      <div class="container">
+        <a
+          class="navbar-brand text-primary d-flex align-items-center gap-2"
+          href="index.html"
+        >
+          <i class="bi bi-bag-heart-fill"></i>
+          <span id="brandName">GlowCare Official Store</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+          <span id="refBadge" class="badge text-bg-light border d-none"></span>
+          <a
+            href="checkout.html"
+            class="btn btn-outline-primary btn-sm position-relative"
+          >
+            <i class="bi bi-cart3"></i>
+            <span class="d-none d-sm-inline ms-1">Keranjang</span>
+            <span
+              id="navCartCount"
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+              >0</span
+            >
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Banner Promo Ringkas (Soft-Selling) -->
+    <header class="bg-primary text-white py-4 mb-4">
+      <div class="container">
+        <div class="row align-items-center g-3">
+          <div class="col-md-8">
+            <h1 class="h4 fw-bold mb-1">
+              Skincare Original, Pesan Praktis via WhatsApp
+            </h1>
+            <p class="mb-0 opacity-75 small">
+              Gratis ongkir otomatis untuk belanja minimal
+              <strong id="freeOngkirText">Rp200.000</strong>. Tanpa perlu buat
+              akun atau login.
+            </p>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <a
+              href="voucher.html"
+              class="btn btn-light btn-sm fw-semibold text-primary"
+            >
+              <i class="bi bi-ticket-perforated-fill me-1"></i> Cek Voucher
+              Promo
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama: Pencarian, Filter Kategori, dan Grid Produk -->
+    <main class="container">
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-md-6">
+          <div id="categoryFilter" class="d-flex flex-wrap gap-2">
+            <!-- Tombol kategori diisi otomatis oleh catalog.js -->
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white"
+              ><i class="bi bi-search"></i
+            ></span>
+            <input
+              type="text"
+              id="searchInput"
+              class="form-control"
+              placeholder="Cari nama produk..."
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Container Daftar Produk -->
+      <div id="productGrid" class="row g-3">
+        <div class="col-12 text-center py-5 text-muted">
+          <div class="spinner-border text-primary mb-2" role="status"></div>
+          <div class="small">Memuat katalog dari server...</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sticky Cart Bar di Bawah Layar -->
+    <div id="stickyCartBar" class="sticky-cart-bar py-2 d-none">
+      <div
+        class="container d-flex align-items-center justify-content-between gap-2"
+      >
+        <div>
+          <div class="small text-muted" id="stickyOngkirInfo"></div>
+          <div class="fw-bold text-primary">
+            <span id="stickyTotalQty">0</span> item &bull;
+            <span id="stickySubtotal">Rp0</span>
+          </div>
+        </div>
+        <a href="checkout.html" class="btn btn-primary fw-semibold px-3">
+          Checkout <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Urutan Script Penting: Library -> Core -> Page -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/api.js"></script>
+    <script src="assets/js/core/cart.js"></script>
+    <script src="assets/js/pages/catalog.js"></script>
+  </body>
+</html>
