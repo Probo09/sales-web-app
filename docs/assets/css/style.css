@@ -414,3 +414,70 @@ body {
   filter: brightness(1.08);
   transform: translateY(-1px);
 }
+
+/* Komponen Khusus Halaman Checkout */
+.checkout-card {
+  background: #ffffff;
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.checkout-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  object-fit: cover;
+  background-color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--surface-bg);
+  overflow: hidden;
+}
+
+.qty-stepper button {
+  border: none;
+  background: transparent;
+  width: 30px;
+  height: 30px;
+  font-weight: 700;
+  color: var(--brand-dark);
+  transition: background 0.15s ease;
+}
+
+.qty-stepper button:hover {
+  background: rgba(var(--brand-rgb), 0.12);
+  color: var(--brand-primary);
+}
+
+.qty-stepper span {
+  min-width: 28px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.btn-wa-submit {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 0.8rem 1.2rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28);
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+.btn-wa-submit:hover:not(:disabled) {
+  color: #ffffff;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}

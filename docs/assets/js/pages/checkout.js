@@ -1,0 +1,353 @@
+/**
+ * Logika halaman checkout (docs/checkout.html).
+ * Mengatur ubah qty keranjang, cek voucher ke GAS API, simpan order ke Sheets, dan redirect WhatsApp.
+ */
+
+let appliedVoucher = null; // Format: { kode, diskon, min_belanja }
+
+document.addEventListener("DOMContentLoaded", initCheckoutPage);
+
+function initCheckoutPage() {
+  document.getElementById("brandName").textContent = APP_SETTINGS.NAMA_TOKO;
+
+  // Tampilkan kode sales jika pengunjung datang dari link referral (?ref=...)
+  const activeRef = getActiveReferral();
+  if (activeRef !== "ORGANIC") {
+    document.getElementById("refSummaryRow").classList.remove("d-none");
+    document.getElementById("summaryRefCode").textContent = activeRef;
+  }
+
+  // Isi otomatis kolom voucher jika pembeli sebelumnya sudah klaim di halaman voucher
+  const savedVoucher = localStorage.getItem(APP_SETTINGS.STORAGE_KEYS.VOUCHER);
+  if (savedVoucher) {
+    document.getElementById("voucherInput").value = savedVoucher;
+  }
+
+  document
+    .getElementById("btnApplyVoucher")
+    .addEventListener("click", handleApplyVoucher);
+  document
+    .getElementById("checkoutForm")
+    .addEventListener("submit", handleSubmitOrder);
+
+  renderCheckout();
+}
+
+function renderCheckout() {
+  const summary = getCartSummary();
+  const emptyState = document.getElementById("emptyCartState");
+  const content = document.getElementById("checkoutContent");
+
+  if (summary.totalQty === 0) {
+    emptyState.classList.remove("d-none");
+    content.classList.add("d-none");
+    return;
+  }
+
+  emptyState.classList.add("d-none");
+  content.classList.remove("d-none");
+  document.getElementById("itemCountBadge").textContent =
+    `${summary.totalQty} item`;
+
+  const listEl = document.getElementById("checkoutItemList");
+  listEl.innerHTML = summary.items
+    .map((item) => {
+      const lineTotal = item.harga_jual * item.qty;
+      return `
+      <div class="d-flex gap-3 align-items-center pb-3 border-bottom">
+        <img src="${escapeHtml(item.foto_url)}" alt="${escapeHtml(item.nama_produk)}" class="checkout-thumb" />
+        <div class="flex-grow-1 min-w-0">
+          <div class="fw-bold small text-truncate">${escapeHtml(item.nama_produk)}</div>
+          <div class="text-muted small mb-2">${formatRupiah(item.harga_jual)} / unit</div>
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="qty-stepper">
+              <button type="button" aria-label="Kurangi" onclick="handleQtyChange('${escapeHtml(item.id_produk)}', -1)">-</button>
+              <span>${item.qty}</span>
+              <button type="button" aria-label="Tambah" onclick="handleQtyChange('${escapeHtml(item.id_produk)}', 1)">+</button>
+            </div>
+            <div class="fw-bold small text-primary">${formatRupiah(lineTotal)}</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm text-danger p-1" title="Hapus item" onclick="handleRemoveItem('${escapeHtml(item.id_produk)}')">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </div>
+    `;
+    })
+    .join("");
+
+  // Lepas voucher otomatis jika subtotal turun di bawah syarat minimal belanja
+  if (appliedVoucher && summary.subtotal < appliedVoucher.min_belanja) {
+    appliedVoucher = null;
+    setVoucherStatus(
+      "Voucher dilepas karena subtotal di bawah batas minimal belanja.",
+      "text-warning",
+    );
+  }
+
+  renderSummary();
+}
+
+function handleQtyChange(idProduk, delta) {
+  const result = updateCartQty(idProduk, delta);
+  if (!result.ok) {
+    Swal.fire({
+      icon: "warning",
+      title: "Batas Stok",
+      text: result.message,
+      timer: 2000,
+      showConfirmButton: false,
+    });
+  }
+  renderCheckout();
+}
+
+function handleRemoveItem(idProduk) {
+  removeFromCart(idProduk);
+  renderCheckout();
+}
+
+async function handleApplyVoucher() {
+  const input = document.getElementById("voucherInput");
+  const btn = document.getElementById("btnApplyVoucher");
+  const kode = input.value.trim().toUpperCase();
+
+  if (!kode) {
+    appliedVoucher = null;
+    setVoucherStatus("Masukkan kode voucher terlebih dahulu.", "text-danger");
+    renderSummary();
+    return;
+  }
+
+  const summary = getCartSummary();
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+  try {
+    const res = await apiGet("validateVoucher", {
+      kode_voucher: kode,
+      subtotal: summary.subtotal,
+    });
+
+    const v = res.data || {};
+    const diskonNominal = Number(v.potongan_nominal ?? v.diskon ?? 0);
+
+    appliedVoucher = {
+      kode: v.kode_voucher || kode,
+      diskon: Math.min(diskonNominal, summary.subtotal),
+      min_belanja: Number(v.min_belanja || 0),
+    };
+
+    localStorage.setItem(
+      APP_SETTINGS.STORAGE_KEYS.VOUCHER,
+      appliedVoucher.kode,
+    );
+    setVoucherStatus(
+      `Voucher aktif! Hemat ${formatRupiah(appliedVoucher.diskon)}.`,
+      "text-success fw-semibold",
+    );
+  } catch (err) {
+    appliedVoucher = null;
+    setVoucherStatus(
+      err.message || "Kode voucher tidak valid atau kuota habis.",
+      "text-danger",
+    );
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Pakai";
+    renderSummary();
+  }
+}
+
+function renderSummary() {
+  const summary = getCartSummary();
+  const diskon = appliedVoucher ? appliedVoucher.diskon : 0;
+  const totalAkhir = Math.max(0, summary.subtotal - diskon);
+
+  document.getElementById("summaryQty").textContent = summary.totalQty;
+  document.getElementById("summarySubtotal").textContent = formatRupiah(
+    summary.subtotal,
+  );
+  document.getElementById("summaryTotal").textContent =
+    formatRupiah(totalAkhir);
+
+  const discountRow = document.getElementById("discountRow");
+  if (appliedVoucher && diskon > 0) {
+    discountRow.classList.remove("d-none");
+    document.getElementById("appliedVoucherCode").textContent =
+      appliedVoucher.kode;
+    document.getElementById("summaryDiscount").textContent =
+      `-${formatRupiah(diskon)}`;
+  } else {
+    discountRow.classList.add("d-none");
+  }
+
+  const shippingEl = document.getElementById("summaryShipping");
+  const hintEl = document.getElementById("ongkirHint");
+  if (summary.isGratisOngkir) {
+    shippingEl.innerHTML =
+      '<span class="text-success">Gratis Antar Pelabuhan</span>';
+    hintEl.innerHTML =
+      '<i class="bi bi-check-circle-fill text-success me-1"></i>Pesanan memenuhi syarat Gratis Antar area pelabuhan.';
+  } else {
+    shippingEl.textContent = "Konfirmasi via WA";
+    hintEl.textContent = `Tambah ${formatRupiah(summary.sisaGratisOngkir)} lagi untuk Gratis Antar Pelabuhan.`;
+  }
+}
+
+async function handleSubmitOrder(e) {
+  e.preventDefault();
+
+  const summary = getCartSummary();
+  if (summary.totalQty === 0) return;
+
+  const nama = document.getElementById("buyerName").value.trim();
+  const rawPhone = document.getElementById("buyerPhone").value.trim();
+  const kapal = document.getElementById("vesselName").value.trim();
+  const alamat = document.getElementById("buyerAddress").value.trim();
+  const catatan = document.getElementById("orderNote").value.trim();
+
+  if (!nama || !rawPhone || !alamat) {
+    Swal.fire({
+      icon: "warning",
+      title: "Data Belum Lengkap",
+      text: "Mohon isi Nama Pemesan, No. WhatsApp, dan Alamat / Pelabuhan Tujuan.",
+    });
+    return;
+  }
+
+  const phone = normalizePhone(rawPhone);
+  if (phone.length < 10) {
+    Swal.fire({
+      icon: "warning",
+      title: "Nomor WhatsApp Tidak Valid",
+      text: "Pastikan nomor WhatsApp diisi minimal 10 digit angka.",
+    });
+    return;
+  }
+
+  const alamatLengkap = kapal ? `[${kapal}] ${alamat}` : alamat;
+  const diskon = appliedVoucher ? appliedVoucher.diskon : 0;
+  const totalBayar = Math.max(0, summary.subtotal - diskon);
+
+  const payload = {
+    nama_pembeli: nama,
+    no_wa: phone,
+    alamat: alamatLengkap,
+    catatan: catatan,
+    kode_referral: getActiveReferral(),
+    kode_voucher: appliedVoucher ? appliedVoucher.kode : "",
+    diskon: diskon,
+    subtotal: summary.subtotal,
+    total_bayar: totalBayar,
+    items: summary.items.map((item) => ({
+      id_produk: item.id_produk,
+      nama_produk: item.nama_produk,
+      harga_satuan: item.harga_jual,
+      qty: item.qty,
+    })),
+  };
+
+  const btn = document.getElementById("btnSubmitOrder");
+  btn.disabled = true;
+  btn.innerHTML =
+    '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan pesanan...';
+
+  try {
+    const res = await apiPost("createOrder", payload);
+    const data = res.data || {};
+    const orderId = data.id_order || data.order_id || "ORD-NEW";
+    const targetWa = normalizePhone(data.wa_tujuan || APP_SETTINGS.WA_PUSAT);
+    const waText = buildWhatsAppMessage(orderId, payload, kapal, alamat);
+    const waUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(waText)}`;
+
+    // Kosongkan keranjang & voucher tersimpan setelah sukses masuk Google Sheets
+    clearCart();
+    localStorage.removeItem(APP_SETTINGS.STORAGE_KEYS.VOUCHER);
+
+    const confirmRes = await Swal.fire({
+      icon: "success",
+      title: "Pesanan Tercatat!",
+      html: `Nomor Pesanan: <strong>${escapeHtml(orderId)}</strong><br/><span class="small text-muted">Klik tombol di bawah untuk langsung mengirim rincian pesanan ke WhatsApp tim sales.</span>`,
+      confirmButtonText:
+        '<i class="bi bi-whatsapp me-1"></i> Kirim ke WhatsApp',
+      confirmButtonColor: "#16a34a",
+      allowOutsideClick: false,
+    });
+
+    if (confirmRes.isConfirmed) {
+      window.open(waUrl, "_blank");
+    }
+    window.location.href = "index.html";
+  } catch (err) {
+    Swal.fire({
+      icon: "error",
+      title: "Gagal Memproses Pesanan",
+      text:
+        err.message ||
+        "Terjadi kendala saat menghubungi server. Silakan coba lagi.",
+    });
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML =
+      '<i class="bi bi-whatsapp fs-5"></i><span>Kirim Pesanan ke WhatsApp</span>';
+  }
+}
+
+function buildWhatsAppMessage(orderId, payload, kapal, alamatAsli) {
+  const itemLines = payload.items
+    .map(
+      (item, idx) =>
+        `${idx + 1}. ${item.nama_produk} (${item.qty}x) = ${formatRupiah(item.harga_satuan * item.qty)}`,
+    )
+    .join("\n");
+
+  const lines = [
+    `Halo *${APP_SETTINGS.NAMA_TOKO}*, saya ingin konfirmasi pesanan:`,
+    "",
+    `*No. Order:* ${orderId}`,
+    `*Pemesan:* ${payload.nama_pembeli}`,
+    kapal ? `*Kapal / Perusahaan:* ${kapal}` : null,
+    `*Tujuan Kirim:* ${alamatAsli}`,
+    payload.catatan ? `*Catatan:* ${payload.catatan}` : null,
+    "",
+    "*Rincian Barang:*",
+    itemLines,
+    "",
+    `Subtotal: ${formatRupiah(payload.subtotal)}`,
+    payload.diskon > 0
+      ? `Voucher (${payload.kode_voucher}): -${formatRupiah(payload.diskon)}`
+      : null,
+    `*Estimasi Total: ${formatRupiah(payload.total_bayar)}*`,
+    payload.kode_referral !== "ORGANIC"
+      ? `_(Ref Sales: ${payload.kode_referral})_`
+      : null,
+  ].filter(Boolean);
+
+  return lines.join("\n");
+}
+
+function normalizePhone(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.startsWith("0")) {
+    digits = "62" + digits.slice(1);
+  } else if (digits.startsWith("8")) {
+    digits = "62" + digits;
+  }
+  return digits;
+}
+
+function setVoucherStatus(msg, className) {
+  const el = document.getElementById("voucherStatus");
+  el.className = `small mt-1 ${className}`;
+  el.textContent = msg;
+}
+
+function escapeHtml(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
