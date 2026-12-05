@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Katalog Produk — GlowCare Official Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
@@ -15,24 +21,27 @@
     <link href="assets/css/style.css" rel="stylesheet" />
   </head>
   <body>
-    <!-- Navbar Utama -->
-    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+    <!-- Navbar Frosted Glass -->
+    <nav class="navbar navbar-glass sticky-top py-2">
       <div class="container">
         <a
-          class="navbar-brand text-primary d-flex align-items-center gap-2"
+          class="navbar-brand d-flex align-items-center gap-2"
           href="index.html"
         >
-          <i class="bi bi-bag-heart-fill"></i>
+          <span class="brand-icon"><i class="bi bi-stars"></i></span>
           <span id="brandName">GlowCare Official Store</span>
         </a>
         <div class="d-flex align-items-center gap-2">
-          <span id="refBadge" class="badge text-bg-light border d-none"></span>
+          <span
+            id="refBadge"
+            class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 d-none"
+          ></span>
           <a
             href="checkout.html"
-            class="btn btn-outline-primary btn-sm position-relative"
+            class="btn btn-cart-nav position-relative d-inline-flex align-items-center gap-2"
           >
-            <i class="bi bi-cart3"></i>
-            <span class="d-none d-sm-inline ms-1">Keranjang</span>
+            <i class="bi bi-bag-fill text-primary"></i>
+            <span class="d-none d-sm-inline small">Keranjang</span>
             <span
               id="navCartCount"
               class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
@@ -43,84 +52,115 @@
       </div>
     </nav>
 
-    <!-- Banner Promo Ringkas (Soft-Selling) -->
-    <header class="bg-primary text-white py-4 mb-4">
-      <div class="container">
-        <div class="row align-items-center g-3">
-          <div class="col-md-8">
-            <h1 class="h4 fw-bold mb-1">
-              Skincare Original, Pesan Praktis via WhatsApp
+    <!-- Hero Section Modern -->
+    <section class="container mt-3 mb-4">
+      <div class="hero-banner">
+        <div
+          class="row align-items-center g-4 position-relative"
+          style="z-index: 1"
+        >
+          <div class="col-lg-8">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="hero-pill"
+                ><i class="bi bi-patch-check-fill text-info"></i> 100%
+                Original</span
+              >
+              <span class="hero-pill"
+                ><i class="bi bi-whatsapp text-success"></i> Order Tanpa
+                Login</span
+              >
+              <span class="hero-pill"
+                ><i class="bi bi-truck text-warning"></i> Gratis Ongkir Min.
+                <span id="freeOngkirText">Rp200.000</span></span
+              >
+            </div>
+            <h1 class="h3 fw-bold mb-2">
+              Perawatan Kulit Harian, Pesan Cepat Langsung ke WhatsApp
             </h1>
-            <p class="mb-0 opacity-75 small">
-              Gratis ongkir otomatis untuk belanja minimal
-              <strong id="freeOngkirText">Rp200.000</strong>. Tanpa perlu buat
-              akun atau login.
+            <p class="mb-0 text-white-50 small">
+              Pilih produk favoritmu, klaim voucher potongan harga, lalu
+              selesaikan pesanan dalam hitungan detik.
             </p>
           </div>
-          <div class="col-md-4 text-md-end">
+          <div class="col-lg-4 text-lg-end">
             <a
               href="voucher.html"
-              class="btn btn-light btn-sm fw-semibold text-primary"
+              class="btn btn-hero-cta d-inline-flex align-items-center gap-2"
             >
-              <i class="bi bi-ticket-perforated-fill me-1"></i> Cek Voucher
-              Promo
+              <i class="bi bi-ticket-perforated-fill"></i>
+              <span>Klaim Voucher Promo</span>
+              <i class="bi bi-arrow-right-short fs-5"></i>
             </a>
           </div>
         </div>
       </div>
-    </header>
+    </section>
 
-    <!-- Konten Utama: Pencarian, Filter Kategori, dan Grid Produk -->
+    <!-- Konten Katalog -->
     <main class="container">
-      <div class="row g-2 align-items-center mb-3">
-        <div class="col-md-6">
-          <div id="categoryFilter" class="d-flex flex-wrap gap-2">
-            <!-- Tombol kategori diisi otomatis oleh catalog.js -->
+      <div class="row g-3 align-items-center mb-4">
+        <div class="col-md-7">
+          <div id="categoryFilter" class="filter-scroll">
+            <!-- Chip kategori diisi otomatis oleh catalog.js -->
           </div>
         </div>
-        <div class="col-md-6">
-          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-white"
+        <div class="col-md-5">
+          <div class="input-group search-pill">
+            <span class="input-group-text text-muted"
               ><i class="bi bi-search"></i
             ></span>
             <input
               type="text"
               id="searchInput"
-              class="form-control"
-              placeholder="Cari nama produk..."
+              class="form-control form-control-sm"
+              placeholder="Cari serum, facial wash, paket..."
             />
           </div>
         </div>
       </div>
 
-      <!-- Container Daftar Produk -->
-      <div id="productGrid" class="row g-3">
-        <div class="col-12 text-center py-5 text-muted">
-          <div class="spinner-border text-primary mb-2" role="status"></div>
-          <div class="small">Memuat katalog dari server...</div>
-        </div>
+      <div id="productGrid" class="row g-3 g-md-4">
+        <!-- Skeleton shimmer & kartu produk dirender oleh catalog.js -->
       </div>
     </main>
 
-    <!-- Sticky Cart Bar di Bawah Layar -->
-    <div id="stickyCartBar" class="sticky-cart-bar py-2 d-none">
-      <div
-        class="container d-flex align-items-center justify-content-between gap-2"
-      >
-        <div>
-          <div class="small text-muted" id="stickyOngkirInfo"></div>
-          <div class="fw-bold text-primary">
-            <span id="stickyTotalQty">0</span> item &bull;
-            <span id="stickySubtotal">Rp0</span>
+    <!-- Floating Sticky Cart Dock -->
+    <div id="stickyCartBar" class="sticky-cart-wrapper d-none">
+      <div class="sticky-cart-dock">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+          <div class="flex-grow-1 min-w-0">
+            <div
+              class="d-flex align-items-center justify-content-between gap-2 mb-1"
+            >
+              <div class="fw-bold fs-6 text-truncate">
+                <span id="stickyTotalQty">0</span> item •
+                <span id="stickySubtotal">Rp0</span>
+              </div>
+            </div>
+            <div
+              class="small opacity-75 mb-1 text-truncate"
+              id="stickyOngkirInfo"
+            ></div>
+            <div class="ongkir-progress">
+              <div
+                id="ongkirProgressBar"
+                class="ongkir-progress-bar"
+                style="width: 0%"
+              ></div>
+            </div>
           </div>
+          <a
+            href="checkout.html"
+            class="btn btn-checkout-dock d-inline-flex align-items-center gap-1"
+          >
+            <span>Checkout</span>
+            <i class="bi bi-arrow-right"></i>
+          </a>
         </div>
-        <a href="checkout.html" class="btn btn-primary fw-semibold px-3">
-          Checkout <i class="bi bi-arrow-right ms-1"></i>
-        </a>
       </div>
     </div>
 
-    <!-- Urutan Script Penting: Library -> Core -> Page -->
+    <!-- Urutan Script: Library -> Core -> Page -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="assets/js/core/config.js"></script>
