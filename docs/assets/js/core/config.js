@@ -4,8 +4,8 @@
 const APP_SETTINGS = {
   API_URL:
     "https://script.google.com/macros/s/AKfycbzBjeXGG-bYIGRstMVN4sb3JGQWsC81tkKf_GPSy9OeLc0FurQycxm6UA2GjWmE9tI/exec",
-  NAMA_TOKO: "Samudra Marine Supply", // Ganti dengan nama toko kapal Mas
-  WA_PUSAT: "6281234567890", // Format 628... tanpa tanda +
+  NAMA_TOKO: "Toko Lisa", // Ganti dengan nama toko kapal Mas
+  WA_PUSAT: "628814099105", // Format 628... tanpa tanda +
   FREE_ONGKIR_MIN: 1500000, // Minimal belanja untuk gratis ongkir / antar pelabuhan
   STORAGE_KEYS: {
     CART: "gc_cart_items",

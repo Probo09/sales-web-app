@@ -1,6 +1,6 @@
 /**
  * Logika halaman checkout (docs/checkout.html).
- * Mengatur ubah qty keranjang, cek voucher ke GAS API, simpan order ke Sheets, dan redirect WhatsApp.
+ * Sudah diselaraskan dengan kontrak API Main.js & OrderService.js.
  */
 
 let appliedVoucher = null; // Format: { kode, diskon, min_belanja }
@@ -10,14 +10,12 @@ document.addEventListener("DOMContentLoaded", initCheckoutPage);
 function initCheckoutPage() {
   document.getElementById("brandName").textContent = APP_SETTINGS.NAMA_TOKO;
 
-  // Tampilkan kode sales jika pengunjung datang dari link referral (?ref=...)
   const activeRef = getActiveReferral();
   if (activeRef !== "ORGANIC") {
     document.getElementById("refSummaryRow").classList.remove("d-none");
     document.getElementById("summaryRefCode").textContent = activeRef;
   }
 
-  // Isi otomatis kolom voucher jika pembeli sebelumnya sudah klaim di halaman voucher
   const savedVoucher = localStorage.getItem(APP_SETTINGS.STORAGE_KEYS.VOUCHER);
   if (savedVoucher) {
     document.getElementById("voucherInput").value = savedVoucher;
@@ -76,7 +74,6 @@ function renderCheckout() {
     })
     .join("");
 
-  // Lepas voucher otomatis jika subtotal turun di bawah syarat minimal belanja
   if (appliedVoucher && summary.subtotal < appliedVoucher.min_belanja) {
     appliedVoucher = null;
     setVoucherStatus(
@@ -124,13 +121,14 @@ async function handleApplyVoucher() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
 
   try {
+    // Main.js membaca parameter "code" dan "subtotal"
     const res = await apiGet("validateVoucher", {
-      kode_voucher: kode,
+      code: kode,
       subtotal: summary.subtotal,
     });
 
     const v = res.data || {};
-    const diskonNominal = Number(v.potongan_nominal ?? v.diskon ?? 0);
+    const diskonNominal = Number(v.diskon ?? v.potongan_nominal ?? 0);
 
     appliedVoucher = {
       kode: v.kode_voucher || kode,
@@ -226,24 +224,29 @@ async function handleSubmitOrder(e) {
     return;
   }
 
-  const alamatLengkap = kapal ? `[${kapal}] ${alamat}` : alamat;
-  const diskon = appliedVoucher ? appliedVoucher.diskon : 0;
-  const totalBayar = Math.max(0, summary.subtotal - diskon);
+  // Gabungkan nama kapal & catatan ke field alamat agar tercatat lengkap di kolom Alamat_Kirim Sheets
+  const alamatParts = [];
+  if (kapal) alamatParts.push(`[${kapal}]`);
+  alamatParts.push(alamat);
+  if (catatan) alamatParts.push(`(Catatan: ${catatan})`);
 
+  const activeRef = getActiveReferral();
+
+  // Struktur payload disesuaikan persis dengan OrderService.js
   const payload = {
-    nama_pembeli: nama,
-    no_wa: phone,
-    alamat: alamatLengkap,
-    catatan: catatan,
-    kode_referral: getActiveReferral(),
-    kode_voucher: appliedVoucher ? appliedVoucher.kode : "",
-    diskon: diskon,
-    subtotal: summary.subtotal,
-    total_bayar: totalBayar,
+    customer: {
+      nama: nama,
+      no_wa: phone,
+      alamat: alamatParts.join(" "),
+    },
+    tracking: {
+      id_sales: activeRef !== "ORGANIC" ? activeRef : "PUSAT",
+      sumber_traffic: activeRef !== "ORGANIC" ? "referral" : "direct",
+    },
+    voucher_code: appliedVoucher ? appliedVoucher.kode : "",
+    ongkir: 0,
     items: summary.items.map((item) => ({
       id_produk: item.id_produk,
-      nama_produk: item.nama_produk,
-      harga_satuan: item.harga_jual,
       qty: item.qty,
     })),
   };
@@ -256,19 +259,41 @@ async function handleSubmitOrder(e) {
   try {
     const res = await apiPost("createOrder", payload);
     const data = res.data || {};
-    const orderId = data.id_order || data.order_id || "ORD-NEW";
+    const noInvoice = data.no_invoice || "INV-NEW";
     const targetWa = normalizePhone(data.wa_tujuan || APP_SETTINGS.WA_PUSAT);
-    const waText = buildWhatsAppMessage(orderId, payload, kapal, alamat);
+    const namaSales = data.nama_sales || "";
+
+    const serverTotals = {
+      subtotal: Number(data.subtotal ?? summary.subtotal),
+      diskon: Number(
+        data.diskon ?? (appliedVoucher ? appliedVoucher.diskon : 0),
+      ),
+      total_bayar: Number(data.total_bayar ?? summary.subtotal),
+    };
+
+    const waText = buildWhatsAppMessage({
+      noInvoice,
+      nama,
+      kapal,
+      alamat,
+      catatan,
+      items: summary.items,
+      voucherCode: payload.voucher_code,
+      refCode: activeRef,
+      namaSales,
+      totals: serverTotals,
+    });
     const waUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(waText)}`;
 
-    // Kosongkan keranjang & voucher tersimpan setelah sukses masuk Google Sheets
     clearCart();
     localStorage.removeItem(APP_SETTINGS.STORAGE_KEYS.VOUCHER);
 
     const confirmRes = await Swal.fire({
       icon: "success",
       title: "Pesanan Tercatat!",
-      html: `Nomor Pesanan: <strong>${escapeHtml(orderId)}</strong><br/><span class="small text-muted">Klik tombol di bawah untuk langsung mengirim rincian pesanan ke WhatsApp tim sales.</span>`,
+      html:
+        `Nomor Invoice: <strong>${escapeHtml(noInvoice)}</strong><br/>` +
+        `<span class="small text-muted">Klik tombol di bawah untuk mengirim rincian pesanan langsung ke WhatsApp${namaSales ? " (" + escapeHtml(namaSales) + ")" : ""}.</span>`,
       confirmButtonText:
         '<i class="bi bi-whatsapp me-1"></i> Kirim ke WhatsApp',
       confirmButtonColor: "#16a34a",
@@ -294,33 +319,44 @@ async function handleSubmitOrder(e) {
   }
 }
 
-function buildWhatsAppMessage(orderId, payload, kapal, alamatAsli) {
-  const itemLines = payload.items
+function buildWhatsAppMessage({
+  noInvoice,
+  nama,
+  kapal,
+  alamat,
+  catatan,
+  items,
+  voucherCode,
+  refCode,
+  namaSales,
+  totals,
+}) {
+  const itemLines = items
     .map(
       (item, idx) =>
-        `${idx + 1}. ${item.nama_produk} (${item.qty}x) = ${formatRupiah(item.harga_satuan * item.qty)}`,
+        `${idx + 1}. ${item.nama_produk} (${item.qty}x) = ${formatRupiah(item.harga_jual * item.qty)}`,
     )
     .join("\n");
 
   const lines = [
     `Halo *${APP_SETTINGS.NAMA_TOKO}*, saya ingin konfirmasi pesanan:`,
     "",
-    `*No. Order:* ${orderId}`,
-    `*Pemesan:* ${payload.nama_pembeli}`,
+    `*No. Invoice:* ${noInvoice}`,
+    `*Pemesan:* ${nama}`,
     kapal ? `*Kapal / Perusahaan:* ${kapal}` : null,
-    `*Tujuan Kirim:* ${alamatAsli}`,
-    payload.catatan ? `*Catatan:* ${payload.catatan}` : null,
+    `*Tujuan Kirim:* ${alamat}`,
+    catatan ? `*Catatan:* ${catatan}` : null,
     "",
     "*Rincian Barang:*",
     itemLines,
     "",
-    `Subtotal: ${formatRupiah(payload.subtotal)}`,
-    payload.diskon > 0
-      ? `Voucher (${payload.kode_voucher}): -${formatRupiah(payload.diskon)}`
+    `Subtotal: ${formatRupiah(totals.subtotal)}`,
+    totals.diskon > 0
+      ? `Voucher (${voucherCode}): -${formatRupiah(totals.diskon)}`
       : null,
-    `*Estimasi Total: ${formatRupiah(payload.total_bayar)}*`,
-    payload.kode_referral !== "ORGANIC"
-      ? `_(Ref Sales: ${payload.kode_referral})_`
+    `*Estimasi Total: ${formatRupiah(totals.total_bayar)}*`,
+    refCode !== "ORGANIC"
+      ? `_(Ref Sales: ${refCode}${namaSales ? " - " + namaSales : ""})_`
       : null,
   ].filter(Boolean);
 
