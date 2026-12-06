@@ -79,6 +79,20 @@ async function loadProducts() {
   }
 }
 
+function getCategoryIcon(category) {
+  const key = String(category || "").toLowerCase();
+  if (key === "semua") return "bi-grid-fill";
+  if (key.includes("safety") || key.includes("keselamatan"))
+    return "bi-life-preserver";
+  if (key.includes("tali") || key.includes("jangkar") || key.includes("dek"))
+    return "bi-link-45deg";
+  if (key.includes("navigasi") || key.includes("lampu"))
+    return "bi-compass-fill";
+  if (key.includes("mesin") || key.includes("sparepart"))
+    return "bi-gear-wide-connected";
+  return "bi-box-seam";
+}
+
 function renderCategoryFilters() {
   const container = document.getElementById("categoryFilter");
   const categories = [
@@ -90,9 +104,11 @@ function renderCategoryFilters() {
     .map((cat) => {
       const isActive = cat === activeCategory;
       const label = cat === "SEMUA" ? "Semua Produk" : escapeHtml(cat);
+      const icon = getCategoryIcon(cat);
       return `
-      <button type="button" class="filter-chip ${isActive ? "active" : ""}" data-category="${escapeHtml(cat)}">
-        ${label}
+      <button type="button" class="filter-chip d-inline-flex align-items-center gap-2 ${isActive ? "active" : ""}" data-category="${escapeHtml(cat)}">
+        <i class="bi ${icon}"></i>
+        <span>${label}</span>
       </button>
     `;
     })

@@ -37,6 +37,13 @@
             class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 d-none"
           ></span>
           <a
+            href="voucher.html"
+            class="btn btn-cart-nav btn-sm d-none d-md-inline-flex align-items-center gap-1"
+          >
+            <i class="bi bi-ticket-perforated-fill text-warning"></i>
+            <span class="small">Voucher</span>
+          </a>
+          <a
             href="checkout.html"
             class="btn btn-cart-nav position-relative d-inline-flex align-items-center gap-2"
           >
@@ -52,14 +59,14 @@
       </div>
     </nav>
 
-    <!-- Hero Section Supplier Maritim -->
+    <!-- Hero Section dengan Ilustrasi SVG Maritim -->
     <section class="container mt-3 mb-4">
       <div class="hero-banner">
         <div
           class="row align-items-center g-4 position-relative"
-          style="z-index: 1"
+          style="z-index: 2"
         >
-          <div class="col-lg-8">
+          <div class="col-lg-7">
             <div class="d-flex flex-wrap gap-2 mb-3">
               <span class="hero-pill"
                 ><i class="bi bi-shield-check text-warning"></i> Standar SOLAS &
@@ -70,39 +77,264 @@
                 Login</span
               >
               <span class="hero-pill"
-                ><i class="bi bi-truck text-info"></i> Gratis Antar Pelabuhan
-                Min. <span id="freeOngkirText">Rp1.500.000</span></span
+                ><i class="bi bi-truck text-info"></i> Gratis Antar Min.
+                <span id="freeOngkirText">Rp1.500.000</span></span
               >
             </div>
-            <h1 class="h3 fw-bold mb-2">
+            <h1 class="h2 fw-bold mb-2">
               Supplier Perlengkapan Kapal & Safety Laut Siap Kirim
             </h1>
-            <p class="mb-0 text-white-50 small">
-              Tersedia alat keselamatan laut, tali tambang, hingga perlengkapan
-              dek & navigasi. Cek stok real-time dan kirim daftar pesanan
+            <p class="mb-4 text-white-50 small">
+              Pengadaan alat keselamatan laut, tali tambang, hingga perlengkapan
+              dek & navigasi. Cek stok real-time dan kirim rincian pesanan
               langsung ke WhatsApp.
             </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a
+                href="#katalogSection"
+                class="btn btn-hero-cta d-inline-flex align-items-center gap-2"
+              >
+                <i class="bi bi-grid-fill"></i>
+                <span>Lihat Katalog</span>
+              </a>
+              <a
+                href="voucher.html"
+                class="btn btn-outline-light rounded-pill px-3 py-2 fw-semibold small d-inline-flex align-items-center gap-2"
+              >
+                <i class="bi bi-ticket-perforated-fill text-warning"></i>
+                <span>Klaim Voucher Promo</span>
+              </a>
+            </div>
           </div>
-          <div class="col-lg-4 text-lg-end">
-            <a
-              href="voucher.html"
-              class="btn btn-hero-cta d-inline-flex align-items-center gap-2"
-            >
-              <i class="bi bi-ticket-perforated-fill"></i>
-              <span>Klaim Voucher Promo</span>
-              <i class="bi bi-arrow-right-short fs-5"></i>
-            </a>
+
+          <!-- Panel Ilustrasi Vektor Kapal & Kompas -->
+          <div class="col-lg-5 d-none d-lg-block">
+            <div class="hero-visual-box text-center">
+              <svg
+                viewBox="0 0 320 175"
+                class="w-100"
+                style="max-height: 165px"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <!-- Radar / Kompas latar -->
+                <circle
+                  cx="160"
+                  cy="88"
+                  r="74"
+                  stroke="rgba(255,255,255,0.14)"
+                  stroke-width="1.5"
+                  stroke-dasharray="4 4"
+                />
+                <circle
+                  cx="160"
+                  cy="88"
+                  r="52"
+                  stroke="rgba(56,189,248,0.25)"
+                  stroke-width="1.5"
+                />
+                <!-- Bintang kompas kecil di kanan atas -->
+                <path
+                  d="M268 24L272 34L282 38L272 42L268 52L264 42L254 38L264 34L268 24Z"
+                  fill="#f97316"
+                />
+                <!-- Siluet Kapal Kargo / Supply Vessel -->
+                <rect
+                  x="115"
+                  y="54"
+                  width="38"
+                  height="24"
+                  rx="4"
+                  fill="#e0f2fe"
+                />
+                <rect
+                  x="123"
+                  y="61"
+                  width="22"
+                  height="7"
+                  rx="2"
+                  fill="#0369a1"
+                />
+                <rect
+                  x="127"
+                  y="42"
+                  width="12"
+                  height="12"
+                  rx="2"
+                  fill="#f97316"
+                />
+                <!-- Kontainer / Muatan Safety -->
+                <rect
+                  x="160"
+                  y="62"
+                  width="26"
+                  height="16"
+                  rx="2"
+                  fill="#f97316"
+                />
+                <rect
+                  x="190"
+                  y="62"
+                  width="26"
+                  height="16"
+                  rx="2"
+                  fill="#38bdf8"
+                />
+                <rect
+                  x="174"
+                  y="45"
+                  width="28"
+                  height="15"
+                  rx="2"
+                  fill="#fb923c"
+                />
+                <!-- Lambung Kapal -->
+                <path
+                  d="M72 80H248L232 118C229 124 223 128 216 128H102C95 128 89 124 86 118L72 80Z"
+                  fill="#ffffff"
+                />
+                <path
+                  d="M82 106H238L232 118C229 124 223 128 216 128H102C95 128 89 124 86 118L82 106Z"
+                  fill="#ea580c"
+                />
+                <!-- Pelampung kecil di lambung -->
+                <circle
+                  cx="114"
+                  cy="93"
+                  r="6"
+                  stroke="#f97316"
+                  stroke-width="3"
+                  fill="#ffffff"
+                />
+                <circle
+                  cx="136"
+                  cy="93"
+                  r="6"
+                  stroke="#f97316"
+                  stroke-width="3"
+                  fill="#ffffff"
+                />
+                <!-- Gelombang laut -->
+                <path
+                  d="M40 138C58 128 76 148 94 138C112 128 130 148 148 138C166 128 184 148 202 138C220 128 238 148 256 138C268 132 276 136 284 140"
+                  stroke="#38bdf8"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M68 152C86 144 104 160 122 152C140 144 158 160 176 152C194 144 212 160 230 152C242 146 250 150 256 153"
+                  stroke="rgba(255,255,255,0.45)"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <div
+                class="d-flex justify-content-around pt-2 mt-2 border-top border-white border-opacity-10 small"
+              >
+                <div>
+                  <div class="fw-bold text-warning">Ready Stock</div>
+                  <div class="text-white-50" style="font-size: 0.72rem">
+                    Update Real-time
+                  </div>
+                </div>
+                <div>
+                  <div class="fw-bold text-info">Ship Chandler</div>
+                  <div class="text-white-50" style="font-size: 0.72rem">
+                    Retail & Armada
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pola Gelombang Bawah Hero -->
+        <svg
+          class="hero-wave-bg"
+          viewBox="0 0 1200 120"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0,48 C240,110 480,0 720,56 C960,112 1080,24 1200,52 L1200,120 L0,120 Z"
+            fill="#ffffff"
+          ></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Strip 4 Kartu Keunggulan Berikon -->
+    <section class="container mb-4">
+      <div class="row g-2 g-md-3">
+        <div class="col-6 col-lg-3">
+          <div class="feature-card h-100 d-flex align-items-center gap-3">
+            <span class="feature-icon icon-orange"
+              ><i class="bi bi-shield-check"></i
+            ></span>
+            <div>
+              <div class="fw-bold small">Standar SOLAS</div>
+              <div class="text-muted" style="font-size: 0.75rem">
+                Alat safety laik laut
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="feature-card h-100 d-flex align-items-center gap-3">
+            <span class="feature-icon icon-navy"
+              ><i class="bi bi-truck"></i
+            ></span>
+            <div>
+              <div class="fw-bold small">Antar Dermaga</div>
+              <div class="text-muted" style="font-size: 0.75rem">
+                Siap kirim ke kapal
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="feature-card h-100 d-flex align-items-center gap-3">
+            <span class="feature-icon icon-navy"
+              ><i class="bi bi-file-earmark-check"></i
+            ></span>
+            <div>
+              <div class="fw-bold small">Nota & PO Resmi</div>
+              <div class="text-muted" style="font-size: 0.75rem">
+                Cocok untuk perusahaan
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="feature-card h-100 d-flex align-items-center gap-3">
+            <span class="feature-icon icon-green"
+              ><i class="bi bi-headset"></i
+            ></span>
+            <div>
+              <div class="fw-bold small">Respon Cepat WA</div>
+              <div class="text-muted" style="font-size: 0.75rem">
+                Konsultasi spek gratis
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Konten Katalog -->
-    <main class="container">
+    <main id="katalogSection" class="container">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-compass-fill text-primary"></i>
+          <span>Katalog Perlengkapan Kapal</span>
+        </h2>
+      </div>
+
       <div class="row g-3 align-items-center mb-4">
         <div class="col-md-7">
           <div id="categoryFilter" class="filter-scroll">
-            <!-- Chip kategori diisi otomatis oleh catalog.js -->
+            <!-- Chip kategori berikon diisi otomatis oleh catalog.js -->
           </div>
         </div>
         <div class="col-md-5">
@@ -124,6 +356,36 @@
         <!-- Skeleton shimmer & kartu produk dirender oleh catalog.js -->
       </div>
     </main>
+
+    <!-- Footer Maritim -->
+    <footer class="site-footer py-4">
+      <div class="container">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="brand-icon"
+                ><i class="bi bi-life-preserver"></i
+              ></span>
+              <span class="fw-bold text-white fs-6">Samudra Marine Supply</span>
+            </div>
+            <p class="small mb-0 opacity-75">
+              Supplier perlengkapan keselamatan laut, tali tambang, navigasi,
+              dan kebutuhan operasional kapal.
+            </p>
+          </div>
+          <div class="col-md-6 text-md-end small">
+            <div class="mb-1">
+              <i class="bi bi-clock-fill text-warning me-2"></i>Operasional:
+              Senin – Sabtu, 08.00 – 17.00 WIB
+            </div>
+            <div>
+              <i class="bi bi-geo-alt-fill text-info me-2"></i>Pengiriman Area
+              Pelabuhan & Ekspedisi Seluruh Indonesia
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
 
     <!-- Floating Sticky Cart Dock -->
     <div id="stickyCartBar" class="sticky-cart-wrapper d-none">
