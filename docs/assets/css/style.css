@@ -740,3 +740,8 @@ main {
 .site-footer a:hover {
   color: #ffffff;
 }
+
+/* Ukuran footer proporsional untuk halaman tanpa floating cart dock */
+.site-footer.footer-compact {
+  padding-bottom: 2.5rem;
+}
