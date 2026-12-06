@@ -857,3 +857,80 @@ main {
 .site-footer a:hover {
   color: #ffffff;
 }
+
+/* Animasi Running Strip (Infinite Marquee) Keunggulan */
+.feature-marquee-wrap {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 0;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+}
+
+.feature-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: featureMarquee 24s linear infinite;
+}
+
+.feature-marquee-wrap:hover .feature-marquee-track,
+.feature-marquee-wrap:active .feature-marquee-track {
+  animation-play-state: paused;
+}
+
+.feature-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.85rem;
+  padding-right: 0.85rem;
+}
+
+.feature-marquee-group .feature-card {
+  flex: 0 0 auto;
+  min-width: 235px;
+  white-space: nowrap;
+}
+
+.feature-sub {
+  font-size: 0.75rem;
+}
+
+@keyframes featureMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(-100% / 3), 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-marquee-wrap {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .feature-marquee-track {
+    animation: none;
+    width: auto;
+  }
+  .feature-marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+  .feature-marquee-group {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+}
