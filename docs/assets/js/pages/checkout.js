@@ -262,6 +262,10 @@ async function handleSubmitOrder(e) {
     const noInvoice = data.no_invoice || "INV-NEW";
     const targetWa = normalizePhone(data.wa_tujuan || APP_SETTINGS.WA_PUSAT);
     const namaSales = data.nama_sales || "";
+    const invoiceUrl = new URL(
+      `invoice.html?inv=${encodeURIComponent(noInvoice)}`,
+      window.location.href,
+    ).href;
 
     const serverTotals = {
       subtotal: Number(data.subtotal ?? summary.subtotal),
@@ -282,6 +286,7 @@ async function handleSubmitOrder(e) {
       refCode: activeRef,
       namaSales,
       totals: serverTotals,
+      invoiceUrl,
     });
     const waUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(waText)}`;
 
@@ -293,7 +298,7 @@ async function handleSubmitOrder(e) {
       title: "Pesanan Tercatat!",
       html:
         `Nomor Invoice: <strong>${escapeHtml(noInvoice)}</strong><br/>` +
-        `<span class="small text-muted">Klik tombol di bawah untuk mengirim rincian pesanan langsung ke WhatsApp${namaSales ? " (" + escapeHtml(namaSales) + ")" : ""}.</span>`,
+        `<span class="small text-muted">Klik tombol di bawah untuk mengirim rincian ke WhatsApp${namaSales ? " (" + escapeHtml(namaSales) + ")" : ""}, lalu melihat nota digital Anda.</span>`,
       confirmButtonText:
         '<i class="bi bi-whatsapp me-1"></i> Kirim ke WhatsApp',
       confirmButtonColor: "#16a34a",
@@ -303,7 +308,7 @@ async function handleSubmitOrder(e) {
     if (confirmRes.isConfirmed) {
       window.open(waUrl, "_blank");
     }
-    window.location.href = "index.html";
+    window.location.href = `invoice.html?inv=${encodeURIComponent(noInvoice)}`;
   } catch (err) {
     Swal.fire({
       icon: "error",
@@ -355,6 +360,7 @@ function buildWhatsAppMessage({
       ? `Voucher (${voucherCode}): -${formatRupiah(totals.diskon)}`
       : null,
     `*Estimasi Total: ${formatRupiah(totals.total_bayar)}*`,
+    invoiceUrl ? `*Invoice Digital:* ${invoiceUrl}` : null,
     refCode !== "ORGANIC"
       ? `_(Ref Sales: ${refCode}${namaSales ? " - " + namaSales : ""})_`
       : null,
