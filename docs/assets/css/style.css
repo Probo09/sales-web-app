@@ -172,6 +172,181 @@ main {
   box-shadow: 0 12px 24px rgba(var(--safety-orange-rgb), 0.45);
 }
 
+.hero-wave-bg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 54px;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+/* Ilustrasi Kapal Menyatu & Beranimasi */
+.hero-visual-stage {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0.25rem 0;
+}
+
+.hero-ship-svg {
+  max-height: 205px;
+  filter: drop-shadow(0 14px 24px rgba(4, 12, 24, 0.35));
+}
+
+.ship-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shipFloat 4.2s ease-in-out infinite;
+}
+
+.radar-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarSpin 28s linear infinite;
+}
+
+.compass-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: compassPulse 2.8s ease-in-out infinite;
+}
+
+.wave-front {
+  animation: waveDrift 4.8s ease-in-out infinite alternate;
+}
+
+.wave-back {
+  animation: waveDriftReverse 6s ease-in-out infinite alternate;
+}
+
+.smoke-puff-1 {
+  animation: smokeRise 3.2s ease-out infinite;
+}
+
+.smoke-puff-2 {
+  animation: smokeRise 3.2s ease-out 1.6s infinite;
+}
+
+@keyframes shipFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.4deg);
+  }
+}
+
+@keyframes radarSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes compassPulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes waveDrift {
+  from {
+    transform: translateX(-7px);
+  }
+  to {
+    transform: translateX(7px);
+  }
+}
+
+@keyframes waveDriftReverse {
+  from {
+    transform: translateX(9px);
+  }
+  to {
+    transform: translateX(-9px);
+  }
+}
+
+@keyframes smokeRise {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 0px) scale(0.6);
+  }
+  25% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-18px, -22px) scale(1.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ship-float,
+  .radar-spin,
+  .compass-twinkle,
+  .wave-front,
+  .wave-back,
+  .smoke-puff-1,
+  .smoke-puff-2 {
+    animation: none;
+  }
+}
+
+/* Strip Kartu Keunggulan Berikon */
+.feature-card {
+  background: #ffffff;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--brand-rgb), 0.35);
+}
+
+.feature-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.feature-icon.icon-navy {
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+}
+
+.feature-icon.icon-orange {
+  background: rgba(var(--safety-orange-rgb), 0.14);
+  color: var(--safety-orange-dark);
+}
+
+.feature-icon.icon-green {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
 /* Filter Chips & Search Bar */
 .filter-scroll {
   display: flex;
@@ -359,7 +534,7 @@ main {
   }
 }
 
-/* Floating Sticky Cart Dock (Modern Glass & Glossy CTA) */
+/* Floating Sticky Cart Dock */
 @keyframes dockSlideUp {
   from {
     opacity: 0;
@@ -464,7 +639,6 @@ main {
     filter 0.2s ease;
 }
 
-/* Efek kilau halus saat hover */
 .btn-checkout-dock::after {
   content: "";
   position: absolute;
@@ -573,7 +747,9 @@ main {
   border-radius: 14px;
   padding: 0.8rem 1.2rem;
   font-weight: 700;
-  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28);
+  box-shadow:
+    0 10px 24px rgba(22, 163, 74, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition:
     transform 0.2s ease,
     filter 0.2s ease;
@@ -659,76 +835,17 @@ main {
   box-shadow: none;
 }
 
-/* Dekorasi Hero Maritim (SVG & Gelombang) */
-.hero-visual-box {
-  position: relative;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(10px);
-  border-radius: 20px;
-  padding: 1.25rem;
-}
-
-.hero-wave-bg {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 54px;
-  opacity: 0.14;
-  pointer-events: none;
-}
-
-/* Strip Kartu Keunggulan Berikon */
-.feature-card {
-  background: #ffffff;
-  border: 1px solid var(--card-border);
-  border-radius: 16px;
-  padding: 0.9rem 1rem;
-  box-shadow: var(--shadow-soft);
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.feature-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--brand-rgb), 0.35);
-}
-
-.feature-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  flex-shrink: 0;
-}
-
-.feature-icon.icon-navy {
-  background: var(--brand-soft);
-  color: var(--brand-primary);
-}
-
-.feature-icon.icon-orange {
-  background: rgba(var(--safety-orange-rgb), 0.14);
-  color: var(--safety-orange-dark);
-}
-
-.feature-icon.icon-green {
-  background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
-}
-
 /* Footer Maritim Menempel Penuh ke Bawah */
 .site-footer {
   background: linear-gradient(180deg, var(--brand-dark) 0%, #07111f 100%);
   color: rgba(255, 255, 255, 0.78);
   border-top: 3px solid var(--safety-orange);
   margin-top: auto;
-  padding: 2.5rem 0 7rem; /* Ruang ekstra di dalam navy agar tidak tertutup cart dock */
+  padding: 2.5rem 0 7rem;
+}
+
+.site-footer.footer-compact {
+  padding-bottom: 2.5rem;
 }
 
 .site-footer a {
@@ -739,9 +856,4 @@ main {
 
 .site-footer a:hover {
   color: #ffffff;
-}
-
-/* Ukuran footer proporsional untuk halaman tanpa floating cart dock */
-.site-footer.footer-compact {
-  padding-bottom: 2.5rem;
 }
