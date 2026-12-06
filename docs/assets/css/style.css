@@ -46,8 +46,16 @@ body {
     sans-serif;
   background-color: var(--surface-bg);
   color: var(--brand-dark);
-  padding-bottom: 110px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
   -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1 0 auto;
+  padding-bottom: 3.5rem;
 }
 
 /* Navbar Frosted Glass */
@@ -351,29 +359,70 @@ body {
   }
 }
 
-/* Floating Sticky Cart Dock */
+/* Floating Sticky Cart Dock (Modern Glass & Glossy CTA) */
+@keyframes dockSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .sticky-cart-wrapper {
   position: fixed;
   bottom: 16px;
   left: 0;
   right: 0;
   z-index: 1030;
-  padding: 0 12px;
+  padding: 0 14px;
   pointer-events: none;
+  animation: dockSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sticky-cart-dock {
   pointer-events: auto;
-  max-width: 680px;
+  max-width: 720px;
   margin: 0 auto;
-  background: var(--dock-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(
+    135deg,
+    rgba(11, 25, 44, 0.96),
+    rgba(15, 39, 68, 0.94)
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   color: #ffffff;
-  border-radius: 20px;
-  padding: 0.85rem 1rem;
-  box-shadow: 0 16px 36px rgba(11, 25, 44, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  padding: 0.9rem 1rem;
+  box-shadow:
+    0 20px 44px rgba(7, 17, 31, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.dock-bag-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(var(--safety-orange-rgb), 0.18);
+  border: 1px solid rgba(var(--safety-orange-rgb), 0.38);
+  color: #fb923c;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.dock-qty-pill {
+  background: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .sticky-cart-dock .text-info {
@@ -382,7 +431,7 @@ body {
 
 .ongkir-progress {
   height: 5px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.15);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -395,24 +444,78 @@ body {
 }
 
 .btn-checkout-dock {
-  background: var(--cta-gradient);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 45%, #ea580c 100%);
   color: #ffffff;
   border: none;
-  border-radius: 14px;
-  padding: 0.68rem 1.2rem;
+  border-radius: 15px;
+  padding: 0.65rem 0.75rem 0.65rem 1.2rem;
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.1px;
   white-space: nowrap;
-  box-shadow: 0 6px 16px rgba(var(--safety-orange-rgb), 0.32);
+  box-shadow:
+    0 10px 24px rgba(var(--safety-orange-rgb), 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
   transition:
-    transform 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
     filter 0.2s ease;
+}
+
+/* Efek kilau halus saat hover */
+.btn-checkout-dock::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
 }
 
 .btn-checkout-dock:hover {
   color: #ffffff;
-  filter: brightness(1.08);
-  transform: translateY(-1px);
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 28px rgba(var(--safety-orange-rgb), 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.btn-checkout-dock:hover::after {
+  left: 140%;
+}
+
+.btn-checkout-dock:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.checkout-arrow-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.btn-checkout-dock:hover .checkout-arrow-badge {
+  transform: translateX(3px);
+  background: rgba(255, 255, 255, 0.32);
 }
 
 /* Komponen Khusus Halaman Checkout */
@@ -619,12 +722,13 @@ body {
   color: #15803d;
 }
 
-/* Footer Maritim */
+/* Footer Maritim Menempel Penuh ke Bawah */
 .site-footer {
-  background: var(--brand-dark);
+  background: linear-gradient(180deg, var(--brand-dark) 0%, #07111f 100%);
   color: rgba(255, 255, 255, 0.78);
   border-top: 3px solid var(--safety-orange);
-  margin-top: 4rem;
+  margin-top: auto;
+  padding: 2.5rem 0 7rem; /* Ruang ekstra di dalam navy agar tidak tertutup cart dock */
 }
 
 .site-footer a {

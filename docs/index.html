@@ -358,7 +358,8 @@
     </main>
 
     <!-- Footer Maritim -->
-    <footer class="site-footer py-4">
+    <!-- Footer Maritim -->
+    <footer class="site-footer">
       <div class="container">
         <div class="row g-3 align-items-center">
           <div class="col-md-6">
@@ -386,6 +387,51 @@
         </div>
       </div>
     </footer>
+
+    <!-- Floating Sticky Cart Dock -->
+    <div id="stickyCartBar" class="sticky-cart-wrapper d-none">
+      <div class="sticky-cart-dock">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
+            <div class="dock-bag-icon d-none d-sm-flex">
+              <i class="bi bi-box-seam-fill"></i>
+            </div>
+            <div class="flex-grow-1 min-w-0">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="dock-qty-pill"
+                  ><span id="stickyTotalQty">0</span> item</span
+                >
+                <span
+                  id="stickySubtotal"
+                  class="fw-bold fs-6 text-white text-truncate"
+                  >Rp0</span
+                >
+              </div>
+              <div
+                class="small opacity-75 mb-1 text-truncate"
+                id="stickyOngkirInfo"
+              ></div>
+              <div class="ongkir-progress">
+                <div
+                  id="ongkirProgressBar"
+                  class="ongkir-progress-bar"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <a
+            href="checkout.html"
+            class="btn btn-checkout-dock d-inline-flex align-items-center gap-2"
+          >
+            <span>Checkout</span>
+            <span class="checkout-arrow-badge"
+              ><i class="bi bi-arrow-right"></i
+            ></span>
+          </a>
+        </div>
+      </div>
+    </div>
 
     <!-- Floating Sticky Cart Dock -->
     <div id="stickyCartBar" class="sticky-cart-wrapper d-none">
