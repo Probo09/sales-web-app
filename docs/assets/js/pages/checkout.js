@@ -128,7 +128,7 @@ async function handleApplyVoucher() {
     });
 
     const v = res.data || {};
-    const diskonNominal = Number(v.diskon ?? v.potongan_nominal ?? 0);
+    const diskonNominal = Number(v.nominal_diskon ?? v.diskon ?? 0);
 
     appliedVoucher = {
       kode: v.kode_voucher || kode,

@@ -1,38 +1,9 @@
 /**
- * Logika halaman klaim voucher soft-selling (docs/voucher.html).
- * Terhubung ke localStorage (untuk auto-isi di checkout.html) serta endpoint validateVoucher & logLead di backend.
+ * Logika halaman klaim voucher dinamis (docs/voucher.html).
+ * Memuat voucher aktif langsung dari Google Sheets via endpoint getVouchers.
  */
 
-// Samakan kode, minimal belanja, dan info potongan dengan sheet "Voucher" di Google Sheets
-const PROMO_VOUCHERS = [
-  {
-    kode: "HEMAT20",
-    judul: "Potongan Belanja Perdana",
-    badge: "Paling Populer",
-    potonganText: "Diskon Rp20.000",
-    minBelanja: 150000,
-    deskripsi:
-      "Berlaku untuk semua item perlengkapan safety laut, tali tambang, dan aksesoris navigasi.",
-  },
-  {
-    kode: "SHIP10",
-    judul: "Promo Pengadaan Kapal 10%",
-    badge: "Khusus Armada",
-    potonganText: "Diskon 10%",
-    minBelanja: 500000,
-    deskripsi:
-      "Hemat lebih banyak untuk pembelian bundling life jacket, lifebuoy, atau stok perlengkapan dek.",
-  },
-  {
-    kode: "FREEKIRIM",
-    judul: "Subsidi Antar Dermaga",
-    badge: "Pengiriman Cepat",
-    potonganText: "Potongan Rp50.000",
-    minBelanja: 1000000,
-    deskripsi:
-      "Membantu meringankan biaya pengiriman alat kapal langsung menuju area pelabuhan tujuan.",
-  },
-];
+let allVouchers = [];
 
 const VoucherToast = Swal.mixin({
   toast: true,
@@ -56,7 +27,7 @@ function initVoucherPage() {
 
   renderNavCartBadge();
   renderActiveVoucherBanner();
-  renderVoucherCards();
+  loadVouchers();
 }
 
 function getClaimedVoucher() {
@@ -93,38 +64,107 @@ function renderActiveVoucherBanner() {
   banner.classList.remove("d-none");
 }
 
+function renderVoucherSkeletons(count = 3) {
+  const container = document.getElementById("voucherList");
+  container.innerHTML = Array.from({ length: count })
+    .map(
+      () => `
+    <div class="col-md-6 col-lg-4">
+      <div class="voucher-ticket h-100 p-3">
+        <div class="skeleton mb-3" style="height: 88px; border-radius: 14px;"></div>
+        <div class="skeleton mb-2" style="height: 18px; width: 70%;"></div>
+        <div class="skeleton mb-3" style="height: 14px; width: 95%;"></div>
+        <div class="skeleton mb-3" style="height: 32px; width: 55%;"></div>
+        <div class="skeleton" style="height: 40px; width: 100%; border-radius: 12px;"></div>
+      </div>
+    </div>
+  `,
+    )
+    .join("");
+}
+
+async function loadVouchers() {
+  renderVoucherSkeletons(3);
+
+  try {
+    const res = await apiGet("getVouchers");
+    allVouchers = Array.isArray(res.data) ? res.data : [];
+    renderVoucherCards();
+  } catch (err) {
+    const container = document.getElementById("voucherList");
+    container.innerHTML = `
+      <div class="col-12">
+        <div class="alert alert-danger rounded-4 d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-exclamation-triangle-fill me-2"></i>Gagal memuat voucher: ${escapeHtml(err.message)}</span>
+          <button class="btn btn-sm btn-danger rounded-pill px-3" onclick="loadVouchers()">Coba Lagi</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
 function renderVoucherCards() {
   const container = document.getElementById("voucherList");
   const claimedCode = getClaimedVoucher();
 
-  container.innerHTML = PROMO_VOUCHERS.map((v) => {
-    const isClaimed = claimedCode === v.kode;
-    return `
+  if (allVouchers.length === 0) {
+    container.innerHTML = `
+      <div class="col-12">
+        <div class="checkout-card p-4 text-center text-muted">
+          <i class="bi bi-ticket-perforated fs-1 d-block mb-2 opacity-50"></i>
+          <div class="fw-semibold text-dark">Belum ada voucher promo publik saat ini</div>
+          <div class="small">Jika Anda menerima kode khusus dari tim sales, masukkan pada kolom cek voucher di bawah.</div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = allVouchers
+    .map((v) => {
+      const isClaimed = claimedCode === v.kode_voucher;
+      const isPersen = v.jenis_potongan === "Persen";
+      const potonganText = isPersen
+        ? `Diskon ${v.nilai_potongan}%`
+        : `Potongan ${formatRupiah(v.nilai_potongan)}`;
+      const judul = isPersen
+        ? `Promo Hemat ${v.nilai_potongan}% Pengadaan Kapal`
+        : `Potongan Langsung ${formatRupiah(v.nilai_potongan)}`;
+      const minBelanjaText =
+        v.min_belanja > 0
+          ? `Min. belanja ${formatRupiah(v.min_belanja)}`
+          : "Tanpa minimal belanja";
+      const deskripsi =
+        v.min_belanja > 0
+          ? `Berlaku untuk pembelian perlengkapan kapal dengan total transaksi minimal ${formatRupiah(v.min_belanja)}.`
+          : "Berlaku langsung untuk seluruh perlengkapan kapal di katalog tanpa batas minimal transaksi.";
+
+      return `
       <div class="col-md-6 col-lg-4">
         <article class="voucher-ticket h-100 d-flex flex-column ${isClaimed ? "claimed" : ""}">
           <div class="voucher-stub">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="hero-pill">${escapeHtml(v.badge)}</span>
+              <span class="hero-pill"><i class="bi bi-fire text-warning"></i> Sisa ${v.sisa_kuota} kuota</span>
               ${isClaimed ? '<span class="badge rounded-pill text-bg-warning text-dark fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Diklaim</span>' : ""}
             </div>
-            <div class="fs-4 fw-bold">${escapeHtml(v.potonganText)}</div>
-            <div class="small text-white-50">Min. belanja ${formatRupiah(v.minBelanja)}</div>
+            <div class="fs-4 fw-bold">${escapeHtml(potonganText)}</div>
+            <div class="small text-white-50">${escapeHtml(minBelanjaText)}</div>
           </div>
 
           <div class="p-3 d-flex flex-column flex-grow-1">
-            <h3 class="h6 fw-bold mb-1">${escapeHtml(v.judul)}</h3>
-            <p class="text-muted small mb-3 flex-grow-1">${escapeHtml(v.deskripsi)}</p>
+            <h3 class="h6 fw-bold mb-1">${escapeHtml(judul)}</h3>
+            <p class="text-muted small mb-3 flex-grow-1">${escapeHtml(deskripsi)}</p>
 
             <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
               <span class="voucher-code-pill">
                 <i class="bi bi-tag-fill text-primary"></i>
-                <span>${escapeHtml(v.kode)}</span>
+                <span>${escapeHtml(v.kode_voucher)}</span>
               </span>
               <button
                 type="button"
                 class="btn btn-sm btn-outline-secondary rounded-3"
                 title="Salin kode"
-                onclick="handleCopyCode('${escapeHtml(v.kode)}')"
+                onclick="handleCopyCode('${escapeHtml(v.kode_voucher)}')"
               >
                 <i class="bi bi-clipboard"></i> Salin
               </button>
@@ -133,7 +173,7 @@ function renderVoucherCards() {
             <button
               type="button"
               class="btn btn-claim-voucher w-100 ${isClaimed ? "is-claimed" : ""}"
-              onclick="handleClaimCardVoucher('${escapeHtml(v.kode)}', ${Number(v.minBelanja) || 0})"
+              onclick="handleClaimCardVoucher('${escapeHtml(v.kode_voucher)}', ${Number(v.min_belanja) || 0})"
             >
               ${
                 isClaimed
@@ -145,7 +185,8 @@ function renderVoucherCards() {
         </article>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
 async function handleClaimCardVoucher(kode, minBelanja) {
@@ -153,8 +194,7 @@ async function handleClaimCardVoucher(kode, minBelanja) {
   renderActiveVoucherBanner();
   renderVoucherCards();
 
-  // Catat aktivitas klaim secara ringan ke backend (non-blocking agar UX tetap instan)
-  trackLeadSilently("claim_voucher", kode);
+  trackLeadSilently("Klaim Voucher", kode);
 
   const summary = getCartSummary();
   const hasItems = summary.totalQty > 0;
@@ -188,7 +228,6 @@ async function handleCheckCustomVoucher(e) {
   if (!kode) return;
 
   const summary = getCartSummary();
-  // Jika keranjang masih kosong, gunakan simulasi subtotal Rp1.000.000 agar keaktifan kode di Sheets tetap bisa dicek
   const checkSubtotal = summary.subtotal > 0 ? summary.subtotal : 1000000;
 
   btn.disabled = true;
@@ -202,13 +241,13 @@ async function handleCheckCustomVoucher(e) {
     });
 
     const v = res.data || {};
-    const diskonNominal = Number(v.diskon ?? v.potongan_nominal ?? 0);
+    const diskonNominal = Number(v.nominal_diskon ?? v.diskon ?? 0);
     const validCode = v.kode_voucher || kode;
 
     saveClaimedVoucher(validCode);
     renderActiveVoucherBanner();
     renderVoucherCards();
-    trackLeadSilently("claim_custom_voucher", validCode);
+    trackLeadSilently("Cek Voucher Khusus", validCode);
 
     const catatanKeranjang =
       summary.subtotal === 0
@@ -221,7 +260,7 @@ async function handleCheckCustomVoucher(e) {
     feedback.className = "small mt-2 text-danger";
     feedback.textContent =
       err.message ||
-      "Kode voucher tidak ditemukan, sudah kedaluwarsa, atau belum memenuhi minimal belanja.";
+      "Kode voucher tidak ditemukan, kuota habis, atau belum memenuhi minimal belanja.";
   } finally {
     btn.disabled = false;
     btn.textContent = "Cek & Klaim";
@@ -239,7 +278,7 @@ function handleCopyCode(kode) {
 }
 
 function handleAskQuotation() {
-  trackLeadSilently("ask_quotation", "WA_BUTTON");
+  trackLeadSilently("Minta Penawaran WA", "Halaman Voucher");
 
   const ref = getActiveReferral();
   const text = [
@@ -256,12 +295,13 @@ function handleAskQuotation() {
   );
 }
 
-function trackLeadSilently(eventType, detail) {
+function trackLeadSilently(jenisAksi, detailMinat) {
+  const activeRef = getActiveReferral();
   apiPost("logLead", {
-    id_sales: getActiveReferral() !== "ORGANIC" ? getActiveReferral() : "PUSAT",
-    event: eventType,
-    detail: detail,
-    page: "voucher.html",
+    jenis_aksi: jenisAksi,
+    sumber_traffic: activeRef !== "ORGANIC" ? "referral" : "direct",
+    id_sales: activeRef !== "ORGANIC" ? activeRef : "PUSAT",
+    detail_minat: detailMinat,
   }).catch(() => {
     // Abaikan error log agar tidak mengganggu pengalaman klaim pengguna
   });
