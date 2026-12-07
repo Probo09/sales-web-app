@@ -1,6 +1,6 @@
 /**
  * Logika halaman checkout (docs/checkout.html).
- * Sudah diselaraskan dengan kontrak API Main.js & OrderService.js.
+ * Sudah diselaraskan dengan OrderService.js, ProductService.js, dan invoice.html.
  */
 
 let appliedVoucher = null; // Format: { kode, diskon, min_belanja }
@@ -121,7 +121,6 @@ async function handleApplyVoucher() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
 
   try {
-    // Main.js membaca parameter "code" dan "subtotal"
     const res = await apiGet("validateVoucher", {
       code: kode,
       subtotal: summary.subtotal,
@@ -224,7 +223,6 @@ async function handleSubmitOrder(e) {
     return;
   }
 
-  // Gabungkan nama kapal & catatan ke field alamat agar tercatat lengkap di kolom Alamat_Kirim Sheets
   const alamatParts = [];
   if (kapal) alamatParts.push(`[${kapal}]`);
   alamatParts.push(alamat);
@@ -232,7 +230,6 @@ async function handleSubmitOrder(e) {
 
   const activeRef = getActiveReferral();
 
-  // Struktur payload disesuaikan persis dengan OrderService.js
   const payload = {
     customer: {
       nama: nama,
@@ -335,6 +332,7 @@ function buildWhatsAppMessage({
   refCode,
   namaSales,
   totals,
+  invoiceUrl,
 }) {
   const itemLines = items
     .map(
@@ -387,9 +385,9 @@ function setVoucherStatus(msg, className) {
 
 function escapeHtml(text) {
   return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+    .replace(/&/g, "&" + "amp;")
+    .replace(/</g, "&" + "lt;")
+    .replace(/>/g, "&" + "gt;")
+    .replace(/"/g, "&" + "quot;")
+    .replace(/'/g, "&" + "#039;");
 }

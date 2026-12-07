@@ -101,7 +101,9 @@ function renderInvoice(inv) {
   );
   document.getElementById("invBuyerAddress").textContent =
     inv.alamat_kirim || "-";
-  document.getElementById("invDate").textContent = inv.tanggal || "-";
+  document.getElementById("invDate").textContent = formatTanggalIndonesia(
+    inv.tanggal,
+  );
   document.getElementById("invSalesName").textContent =
     inv.nama_sales || "Admin Pusat";
   document.getElementById("invSalesId").textContent = inv.id_sales || "PUSAT";
@@ -242,6 +244,56 @@ function formatPhoneDisplay(raw) {
   const digits = String(raw || "").replace(/\D/g, "");
   if (!digits) return "-";
   return digits.startsWith("62") ? "+" + digits : digits;
+}
+
+function formatTanggalIndonesia(rawDate) {
+  if (!rawDate) return "-";
+
+  const str = String(rawDate).trim();
+  let date = null;
+
+  // Tangani jika format string DD/MM/YYYY HH:mm:ss
+  const dmyMatch = str.match(
+    /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/,
+  );
+  if (dmyMatch) {
+    date = new Date(
+      Number(dmyMatch[3]),
+      Number(dmyMatch[2]) - 1,
+      Number(dmyMatch[1]),
+      Number(dmyMatch[4] || 0),
+      Number(dmyMatch[5] || 0),
+      Number(dmyMatch[6] || 0),
+    );
+  } else {
+    // Hapus teks zona waktu dalam kurung seperti "(Waktu Indonesia)" agar aman di semua browser (termasuk Safari/iPhone)
+    const cleaned = str.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    date = new Date(cleaned);
+  }
+
+  if (isNaN(date.getTime())) {
+    return str;
+  }
+
+  const formatter = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+
+  const parts = {};
+  formatter.formatToParts(date).forEach((p) => {
+    parts[p.type] = p.value;
+  });
+
+  const hour = parts.hour === "24" ? "00" : parts.hour;
+  return `${parts.weekday}, ${parts.day} ${parts.month} ${parts.year} ${hour}:${parts.minute}:${parts.second}`;
 }
 
 function escapeHtml(text) {
