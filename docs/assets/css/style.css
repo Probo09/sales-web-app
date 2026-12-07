@@ -1042,7 +1042,20 @@ main {
   }
 }
 
-/* Mencegah tombol Checkout tertekan/terpotong di layar HP */
+/* Fix Flexbox Bootstrap 5 & cegah tombol Checkout keluar/terpotong di HP */
+.min-w-0 {
+  min-width: 0 !important;
+}
+
+.sticky-cart-dock {
+  width: 100%;
+  overflow: hidden;
+}
+
+.sticky-cart-dock .flex-grow-1 {
+  min-width: 0;
+}
+
 .btn-checkout-dock {
   flex-shrink: 0;
 }
