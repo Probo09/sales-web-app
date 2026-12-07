@@ -19,9 +19,10 @@ document.addEventListener("DOMContentLoaded", initCatalogPage);
 
 function initCatalogPage() {
   document.getElementById("brandName").textContent = APP_SETTINGS.NAMA_TOKO;
-  document.getElementById("freeOngkirText").textContent = formatRupiah(
-    APP_SETTINGS.FREE_ONGKIR_MIN,
-  );
+  const freeOngkirEl = document.getElementById("freeOngkirText");
+  if (freeOngkirEl) {
+    freeOngkirEl.textContent = formatRupiah(APP_SETTINGS.MIN_GRATIS_ONGKIR);
+  }
 
   const activeRef = getActiveReferral();
   if (activeRef !== "ORGANIC") {
