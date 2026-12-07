@@ -1105,3 +1105,29 @@ main {
     font-size: 0.8rem;
   }
 }
+
+/* Navbar tetap sejajar 1 baris di layar HP */
+@media (max-width: 575.98px) {
+  .navbar-brand {
+    font-size: 0.85rem;
+    line-height: 1.15;
+    white-space: normal;
+    margin-right: 0.4rem !important;
+  }
+
+  .navbar .brand-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+
+  .navbar .btn-cart-nav {
+    padding: 0.35rem 0.55rem;
+    white-space: nowrap;
+  }
+
+  .navbar .btn-cart-nav .small {
+    font-size: 0.75rem;
+  }
+}

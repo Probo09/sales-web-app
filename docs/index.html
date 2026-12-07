@@ -18,23 +18,23 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
       rel="stylesheet"
     />
-    <link href="assets/css/style.css?v=2" rel="stylesheet" />
+    <link href="assets/css/style.css?v=3" rel="stylesheet" />
   </head>
   <body>
     <!-- Navbar Frosted Glass -->
     <nav class="navbar navbar-glass sticky-top py-2">
-      <div class="container flex-wrap gap-2">
+      <div class="container flex-nowrap gap-2">
         <a
-          class="navbar-brand d-flex align-items-center gap-2 me-auto"
+          class="navbar-brand d-flex align-items-center gap-2 me-auto mb-0 min-w-0"
           href="index.html"
         >
           <span class="brand-icon"><i class="bi bi-life-preserver"></i></span>
           <span id="brandName">Samudra Marine Supply</span>
         </a>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
           <span
             id="refBadge"
-            class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 d-none"
+            class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 px-sm-3 py-1 py-sm-2 d-none"
           ></span>
           <a
             href="invoice.html"
@@ -42,7 +42,9 @@
             title="Cek Invoice & Status Pesanan"
           >
             <i class="bi bi-receipt-cutoff text-primary"></i>
-            <span class="small">Cek Invoice</span>
+            <span class="small"
+              ><span class="d-none d-sm-inline">Cek </span>Invoice</span
+            >
           </a>
           <a
             href="checkout.html"
