@@ -1131,3 +1131,11 @@ main {
     font-size: 0.75rem;
   }
 }
+
+/* Tombol CTA hero sejajar rapi di layar HP */
+@media (max-width: 575.98px) {
+  .hero-cta-group .btn {
+    font-size: 0.8rem;
+    padding: 0.55rem 0.65rem;
+  }
+}
