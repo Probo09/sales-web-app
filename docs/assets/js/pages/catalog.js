@@ -1,6 +1,7 @@
 /**
  * Logika halaman katalog produk modern (docs/index.html).
- * Mendukung skeleton loading, chip kategori hybrid + Bottom Sheet, indikator keranjang, dan progress bar ongkir.
+ * Mendukung skeleton loading, cache localStorage, pagination "Muat Lebih Banyak",
+ * chip kategori hybrid + Bottom Sheet, indikator keranjang, dan progress bar ongkir.
  */
 
 let allProducts = [];
@@ -8,9 +9,15 @@ let activeCategory = "SEMUA";
 let searchKeyword = "";
 let categorySheetKeyword = "";
 
+// Konfigurasi pagination & cache
+const PRODUCTS_PER_PAGE = 2;
+let visibleCount = PRODUCTS_PER_PAGE;
+const PRODUCTS_CACHE_KEY = "sms_products_cache_v1";
+const PRODUCTS_CACHE_TTL_MS = 15 * 60 * 1000; // 15 menit
+
 // Tombol "Kategori" muncul otomatis jika jumlah kategori lebih dari angka ini.
 // Ubah sementara ke 0 jika ingin langsung mengetes Bottom Sheet saat kategori masih 3.
-const CATEGORY_SHEET_THRESHOLD = 0;
+const CATEGORY_SHEET_THRESHOLD = 5;
 
 const CartToast = Swal.mixin({
   toast: true,
@@ -38,6 +45,7 @@ function initCatalogPage() {
 
   document.getElementById("searchInput").addEventListener("input", (e) => {
     searchKeyword = e.target.value.trim().toLowerCase();
+    visibleCount = PRODUCTS_PER_PAGE;
     renderProducts();
   });
 
@@ -84,6 +92,35 @@ function initCatalogPage() {
   loadProducts();
 }
 
+function readProductsCache() {
+  try {
+    const raw = localStorage.getItem(PRODUCTS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.data)) return null;
+    if (Date.now() - Number(parsed.savedAt || 0) > PRODUCTS_CACHE_TTL_MS) {
+      return null;
+    }
+    return parsed.data;
+  } catch (err) {
+    return null;
+  }
+}
+
+function saveProductsCache(products) {
+  try {
+    localStorage.setItem(
+      PRODUCTS_CACHE_KEY,
+      JSON.stringify({
+        savedAt: Date.now(),
+        data: products,
+      }),
+    );
+  } catch (err) {
+    // Abaikan jika mode private / kuota storage penuh
+  }
+}
+
 function renderSkeletonCards(count = 4) {
   const grid = document.getElementById("productGrid");
   grid.innerHTML = Array.from({ length: count })
@@ -101,26 +138,51 @@ function renderSkeletonCards(count = 4) {
   `,
     )
     .join("");
+  renderLoadMoreControl(0, 0);
 }
 
-async function loadProducts() {
-  renderSkeletonCards(4);
+async function loadProducts(forceRefresh = false) {
+  const cachedProducts = forceRefresh ? null : readProductsCache();
+  let renderedFromCache = false;
+
+  if (cachedProducts && cachedProducts.length > 0) {
+    allProducts = cachedProducts;
+    renderCategoryFilters();
+    renderProducts();
+    renderedFromCache = true;
+  } else {
+    renderSkeletonCards(4);
+  }
 
   try {
     const res = await apiGet("getProducts");
-    allProducts = Array.isArray(res.data) ? res.data : [];
-    renderCategoryFilters();
-    renderProducts();
+    const freshProducts = Array.isArray(res.data) ? res.data : [];
+    const hasChanged =
+      !renderedFromCache ||
+      JSON.stringify(freshProducts) !== JSON.stringify(allProducts);
+
+    saveProductsCache(freshProducts);
+
+    if (hasChanged) {
+      allProducts = freshProducts;
+      renderCategoryFilters();
+      renderProducts();
+    }
   } catch (err) {
+    if (renderedFromCache) {
+      console.warn("Gagal menyegarkan katalog di latar belakang:", err);
+      return;
+    }
     const grid = document.getElementById("productGrid");
     grid.innerHTML = `
       <div class="col-12">
         <div class="alert alert-danger rounded-4 d-flex justify-content-between align-items-center">
           <span><i class="bi bi-exclamation-triangle-fill me-2"></i>Gagal memuat produk: ${escapeHtml(err.message)}</span>
-          <button class="btn btn-sm btn-danger rounded-pill px-3" onclick="loadProducts()">Coba Lagi</button>
+          <button class="btn btn-sm btn-danger rounded-pill px-3" onclick="loadProducts(true)">Coba Lagi</button>
         </div>
       </div>
     `;
+    renderLoadMoreControl(0, 0);
   }
 }
 
@@ -163,7 +225,6 @@ function renderCategoryFilters() {
 
   const { categories } = getCategorySummary();
 
-  // Tampilkan tombol Bottom Sheet otomatis saat jumlah kategori melebihi threshold
   if (sheetBtn) {
     const showSheetBtn = categories.length > CATEGORY_SHEET_THRESHOLD;
     sheetBtn.classList.toggle("d-none", !showSheetBtn);
@@ -243,10 +304,10 @@ function renderCategorySheetGrid() {
 
 function selectCategory(categoryName, closeSheet = false) {
   activeCategory = categoryName;
+  visibleCount = PRODUCTS_PER_PAGE;
   renderCategoryFilters();
   renderProducts();
 
-  // Geser otomatis chip aktif ke tengah lintasan scroll
   const container = document.getElementById("categoryFilter");
   if (container) {
     const activeBtn = Array.from(
@@ -261,12 +322,62 @@ function selectCategory(categoryName, closeSheet = false) {
     }
   }
 
-  // Tutup Bottom Sheet jika pilihan berasal dari panel
   if (closeSheet) {
     const sheetEl = document.getElementById("categoryBottomSheet");
     if (sheetEl && window.bootstrap) {
       bootstrap.Offcanvas.getOrCreateInstance(sheetEl).hide();
     }
+  }
+}
+
+function getOrCreateLoadMoreContainer() {
+  let container = document.getElementById("loadMoreContainer");
+  if (!container) {
+    const grid = document.getElementById("productGrid");
+    if (!grid || !grid.parentNode) return null;
+    container = document.createElement("div");
+    container.id = "loadMoreContainer";
+    container.className = "text-center mt-4";
+    grid.insertAdjacentElement("afterend", container);
+  }
+  return container;
+}
+
+function renderLoadMoreControl(totalFiltered, shownCount) {
+  const container = getOrCreateLoadMoreContainer();
+  if (!container) return;
+
+  if (totalFiltered <= PRODUCTS_PER_PAGE) {
+    container.innerHTML = "";
+    return;
+  }
+
+  const remaining = totalFiltered - shownCount;
+  if (remaining > 0) {
+    const nextBatch = Math.min(PRODUCTS_PER_PAGE, remaining);
+    container.innerHTML = `
+      <div class="small text-muted mb-2">
+        Menampilkan <strong>${shownCount}</strong> dari <strong>${totalFiltered}</strong> produk
+      </div>
+      <button
+        type="button"
+        id="btnLoadMore"
+        class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2"
+      >
+        <i class="bi bi-plus-circle"></i>
+        <span>Muat Lebih Banyak (+${nextBatch})</span>
+      </button>
+    `;
+    document.getElementById("btnLoadMore").addEventListener("click", () => {
+      visibleCount += PRODUCTS_PER_PAGE;
+      renderProducts();
+    });
+  } else {
+    container.innerHTML = `
+      <div class="small text-muted">
+        Semua ${totalFiltered} produk sudah ditampilkan
+      </div>
+    `;
   }
 }
 
@@ -291,10 +402,13 @@ function renderProducts() {
         <div class="small">Coba kata kunci atau kategori lainnya.</div>
       </div>
     `;
+    renderLoadMoreControl(0, 0);
     return;
   }
 
-  grid.innerHTML = filtered
+  const visibleProducts = filtered.slice(0, visibleCount);
+
+  grid.innerHTML = visibleProducts
     .map((product) => {
       const stok = Number(product.stok_sisa) || 0;
       const isHabis = stok <= 0;
@@ -320,7 +434,12 @@ function renderProducts() {
       <div class="col-6 col-md-4 col-lg-3">
         <div class="product-card h-100 d-flex flex-column">
           <div class="product-img-wrap position-relative">
-            <img src="${escapeHtml(product.foto_url)}" alt="${escapeHtml(product.nama_produk)}" loading="lazy" />
+            <img
+              src="${escapeHtml(product.foto_url)}"
+              alt="${escapeHtml(product.nama_produk)}"
+              loading="lazy"
+              decoding="async"
+            />
             ${diskonPersen > 0 ? `<span class="badge-discount position-absolute top-0 start-0 m-2">Hemat ${diskonPersen}%</span>` : ""}
             <span class="badge-stock position-absolute bottom-0 end-0 m-2">
               ${isHabis ? "Habis" : `Sisa ${stok}`}
@@ -347,6 +466,8 @@ function renderProducts() {
     `;
     })
     .join("");
+
+  renderLoadMoreControl(filtered.length, visibleProducts.length);
 }
 
 function handleAddToCart(idProduk) {
