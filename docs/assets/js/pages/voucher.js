@@ -1,6 +1,7 @@
 /**
  * Logika halaman klaim voucher dinamis (docs/voucher.html).
- * Memuat voucher aktif langsung dari Google Sheets via endpoint getVouchers.
+ * Memuat voucher aktif dari Google Sheets via endpoint getVouchers
+ * dengan cache localStorage (stale-while-revalidate).
  */
 
 let allVouchers = [];
@@ -31,6 +32,35 @@ function initVoucherPage() {
   renderNavCartBadge();
   renderActiveVoucherBanner();
   loadVouchers();
+}
+
+function readVouchersCache() {
+  try {
+    const raw = localStorage.getItem(VOUCHERS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.data)) return null;
+    if (Date.now() - Number(parsed.savedAt || 0) > VOUCHERS_CACHE_TTL_MS) {
+      return null;
+    }
+    return parsed.data;
+  } catch (err) {
+    return null;
+  }
+}
+
+function saveVouchersCache(vouchers) {
+  try {
+    localStorage.setItem(
+      VOUCHERS_CACHE_KEY,
+      JSON.stringify({
+        savedAt: Date.now(),
+        data: vouchers,
+      }),
+    );
+  } catch (err) {
+    // Abaikan jika mode private atau kuota storage penuh
+  }
 }
 
 function getClaimedVoucher() {
@@ -204,7 +234,7 @@ function renderVoucherCards() {
               ${
                 isClaimed
                   ? '<i class="bi bi-check2-circle me-1"></i> Tersimpan — Lanjut Belanja'
-                  : '<i class="bi bi-ticket-perforated-fill me-1"></i> Klaim &amp; Pakai Voucher'
+                  : '<i class="bi bi-ticket-perforated-fill me-1"></i> Klaim & Pakai Voucher'
               }
             </button>
           </div>
