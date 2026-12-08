@@ -1,11 +1,16 @@
 /**
  * Logika halaman katalog produk modern (docs/index.html).
- * Mendukung skeleton loading, chip kategori, indikator item di keranjang, dan progress bar ongkir.
+ * Mendukung skeleton loading, chip kategori hybrid + Bottom Sheet, indikator keranjang, dan progress bar ongkir.
  */
 
 let allProducts = [];
 let activeCategory = "SEMUA";
 let searchKeyword = "";
+let categorySheetKeyword = "";
+
+// Tombol "Kategori" muncul otomatis jika jumlah kategori lebih dari angka ini.
+// Ubah sementara ke 0 jika ingin langsung mengetes Bottom Sheet saat kategori masih 3.
+const CATEGORY_SHEET_THRESHOLD = 5;
 
 const CartToast = Swal.mixin({
   toast: true,
@@ -35,6 +40,45 @@ function initCatalogPage() {
     searchKeyword = e.target.value.trim().toLowerCase();
     renderProducts();
   });
+
+  // Event klik chip kategori (horizontal)
+  const filterContainer = document.getElementById("categoryFilter");
+  if (filterContainer) {
+    filterContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-category]");
+      if (btn) selectCategory(btn.dataset.category, false);
+    });
+  }
+
+  // Event klik item kategori di dalam Bottom Sheet
+  const sheetGrid = document.getElementById("categorySheetGrid");
+  if (sheetGrid) {
+    sheetGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-category]");
+      if (btn) selectCategory(btn.dataset.category, true);
+    });
+  }
+
+  // Pencarian kategori di dalam Bottom Sheet
+  const sheetSearch = document.getElementById("categorySheetSearch");
+  if (sheetSearch) {
+    sheetSearch.addEventListener("input", (e) => {
+      categorySheetKeyword = e.target.value;
+      renderCategorySheetGrid();
+    });
+  }
+
+  // Reset kolom cari kategori setiap kali Bottom Sheet ditutup
+  const sheetEl = document.getElementById("categoryBottomSheet");
+  if (sheetEl) {
+    sheetEl.addEventListener("hidden.bs.offcanvas", () => {
+      if (categorySheetKeyword) {
+        categorySheetKeyword = "";
+        if (sheetSearch) sheetSearch.value = "";
+        renderCategorySheetGrid();
+      }
+    });
+  }
 
   renderCartIndicators();
   loadProducts();
@@ -94,20 +138,50 @@ function getCategoryIcon(category) {
   return "bi-box-seam";
 }
 
+function getCategorySummary() {
+  const counts = {};
+  allProducts.forEach((p) => {
+    if (!p.kategori) return;
+    counts[p.kategori] = (counts[p.kategori] || 0) + 1;
+  });
+
+  const categories = Object.keys(counts)
+    .sort((a, b) => a.localeCompare(b, "id"))
+    .map((name) => ({ name, count: counts[name] }));
+
+  return {
+    totalProducts: allProducts.length,
+    categories,
+  };
+}
+
 function renderCategoryFilters() {
   const container = document.getElementById("categoryFilter");
-  const categories = [
-    "SEMUA",
-    ...new Set(allProducts.map((p) => p.kategori).filter(Boolean)),
-  ];
+  const sheetBtn = document.getElementById("btnOpenCategorySheet");
+  const totalBadge = document.getElementById("categoryTotalBadge");
+  if (!container) return;
 
-  container.innerHTML = categories
+  const { categories } = getCategorySummary();
+
+  // Tampilkan tombol Bottom Sheet otomatis saat jumlah kategori melebihi threshold
+  if (sheetBtn) {
+    const showSheetBtn = categories.length > CATEGORY_SHEET_THRESHOLD;
+    sheetBtn.classList.toggle("d-none", !showSheetBtn);
+    sheetBtn.classList.toggle("d-inline-flex", showSheetBtn);
+  }
+  if (totalBadge) {
+    totalBadge.textContent = categories.length;
+  }
+
+  const chipCategories = ["SEMUA", ...categories.map((c) => c.name)];
+
+  container.innerHTML = chipCategories
     .map((cat) => {
       const isActive = cat === activeCategory;
       const label = cat === "SEMUA" ? "Semua Produk" : escapeHtml(cat);
       const icon = getCategoryIcon(cat);
       return `
-      <button type="button" class="filter-chip d-inline-flex align-items-center gap-2 ${isActive ? "active" : ""}" data-category="${escapeHtml(cat)}">
+      <button type="button" class="filter-chip d-inline-flex align-items-center gap-2 flex-shrink-0 ${isActive ? "active" : ""}" data-category="${escapeHtml(cat)}">
         <i class="bi ${icon}"></i>
         <span>${label}</span>
       </button>
@@ -115,13 +189,85 @@ function renderCategoryFilters() {
     })
     .join("");
 
-  container.querySelectorAll("button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeCategory = btn.dataset.category;
-      renderCategoryFilters();
-      renderProducts();
-    });
-  });
+  renderCategorySheetGrid();
+}
+
+function renderCategorySheetGrid() {
+  const grid = document.getElementById("categorySheetGrid");
+  const subtitle = document.getElementById("categorySheetSubtitle");
+  if (!grid) return;
+
+  const { totalProducts, categories } = getCategorySummary();
+  if (subtitle) {
+    subtitle.textContent = `${categories.length} kategori • ${totalProducts} produk tersedia`;
+  }
+
+  const keyword = categorySheetKeyword.trim().toLowerCase();
+  const filtered = categories.filter((c) =>
+    c.name.toLowerCase().includes(keyword),
+  );
+
+  const items = [];
+  if (!keyword || "semua produk".includes(keyword)) {
+    items.push({ value: "SEMUA", label: "Semua Produk", count: totalProducts });
+  }
+  filtered.forEach((c) =>
+    items.push({ value: c.name, label: c.name, count: c.count }),
+  );
+
+  if (items.length === 0) {
+    grid.innerHTML = `<div class="text-muted small py-2" style="grid-column: 1 / -1;">Kategori "${escapeHtml(categorySheetKeyword)}" tidak ditemukan.</div>`;
+    return;
+  }
+
+  grid.innerHTML = items
+    .map((item) => {
+      const isActive = item.value === activeCategory;
+      const icon = getCategoryIcon(item.value);
+      return `
+        <button
+          type="button"
+          class="category-sheet-item ${isActive ? "active" : ""}"
+          data-category="${escapeHtml(item.value)}"
+        >
+          <span class="d-flex align-items-center gap-2 min-w-0">
+            <i class="bi ${icon} flex-shrink-0"></i>
+            <span class="cat-name">${escapeHtml(item.label)}</span>
+          </span>
+          <span class="cat-count">${item.count}</span>
+        </button>
+      `;
+    })
+    .join("");
+}
+
+function selectCategory(categoryName, closeSheet = false) {
+  activeCategory = categoryName;
+  renderCategoryFilters();
+  renderProducts();
+
+  // Geser otomatis chip aktif ke tengah lintasan scroll
+  const container = document.getElementById("categoryFilter");
+  if (container) {
+    const activeBtn = Array.from(
+      container.querySelectorAll("button[data-category]"),
+    ).find((btn) => btn.dataset.category === categoryName);
+    if (activeBtn) {
+      activeBtn.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  }
+
+  // Tutup Bottom Sheet jika pilihan berasal dari panel
+  if (closeSheet) {
+    const sheetEl = document.getElementById("categoryBottomSheet");
+    if (sheetEl && window.bootstrap) {
+      bootstrap.Offcanvas.getOrCreateInstance(sheetEl).hide();
+    }
+  }
 }
 
 function renderProducts() {

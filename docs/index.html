@@ -18,7 +18,7 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
       rel="stylesheet"
     />
-    <link href="assets/css/style.css?v=4" rel="stylesheet" />
+    <link href="assets/css/style.css?v=5" rel="stylesheet" />
   </head>
   <body>
     <!-- Navbar Frosted Glass -->
@@ -415,8 +415,32 @@
 
       <div class="row g-3 align-items-center mb-4">
         <div class="col-md-7">
-          <div id="categoryFilter" class="filter-scroll">
-            <!-- Chip kategori berikon diisi otomatis oleh catalog.js -->
+          <div class="category-bar-hybrid d-flex align-items-center gap-2">
+            <button
+              type="button"
+              id="btnOpenCategorySheet"
+              class="btn btn-category-sheet d-none align-items-center gap-1 flex-shrink-0"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#categoryBottomSheet"
+              aria-controls="categoryBottomSheet"
+            >
+              <i class="bi bi-grid-fill"></i>
+              <span>Kategori</span>
+              <span
+                id="categoryTotalBadge"
+                class="badge rounded-pill bg-warning text-dark ms-1"
+                >0</span
+              >
+            </button>
+
+            <div class="category-scroll-wrap flex-grow-1 min-w-0">
+              <div
+                id="categoryFilter"
+                class="category-pills-track d-flex align-items-center gap-2"
+              >
+                <!-- Chip kategori diisi otomatis oleh catalog.js -->
+              </div>
+            </div>
           </div>
         </div>
         <div class="col-md-5">
