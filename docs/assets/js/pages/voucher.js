@@ -5,6 +5,9 @@
 
 let allVouchers = [];
 
+const VOUCHERS_CACHE_KEY = "sms_vouchers_cache_v1";
+const VOUCHERS_CACHE_TTL_MS = 15 * 60 * 1000; // 15 menit
+
 const VoucherToast = Swal.mixin({
   toast: true,
   position: "top-end",
@@ -83,20 +86,43 @@ function renderVoucherSkeletons(count = 3) {
     .join("");
 }
 
-async function loadVouchers() {
-  renderVoucherSkeletons(3);
+async function loadVouchers(forceRefresh = false) {
+  const cachedVouchers = forceRefresh ? null : readVouchersCache();
+  let renderedFromCache = false;
+
+  if (cachedVouchers !== null) {
+    allVouchers = cachedVouchers;
+    renderVoucherCards();
+    renderedFromCache = true;
+  } else {
+    renderVoucherSkeletons(3);
+  }
 
   try {
     const res = await apiGet("getVouchers");
-    allVouchers = Array.isArray(res.data) ? res.data : [];
-    renderVoucherCards();
+    const freshVouchers = Array.isArray(res.data) ? res.data : [];
+    const hasChanged =
+      !renderedFromCache ||
+      JSON.stringify(freshVouchers) !== JSON.stringify(allVouchers);
+
+    saveVouchersCache(freshVouchers);
+
+    if (hasChanged) {
+      allVouchers = freshVouchers;
+      renderVoucherCards();
+    }
   } catch (err) {
+    if (renderedFromCache) {
+      console.warn("Gagal menyegarkan voucher di latar belakang:", err);
+      return;
+    }
+
     const container = document.getElementById("voucherList");
     container.innerHTML = `
       <div class="col-12">
         <div class="alert alert-danger rounded-4 d-flex justify-content-between align-items-center">
           <span><i class="bi bi-exclamation-triangle-fill me-2"></i>Gagal memuat voucher: ${escapeHtml(err.message)}</span>
-          <button class="btn btn-sm btn-danger rounded-pill px-3" onclick="loadVouchers()">Coba Lagi</button>
+          <button class="btn btn-sm btn-danger rounded-pill px-3" onclick="loadVouchers(true)">Coba Lagi</button>
         </div>
       </div>
     `;
