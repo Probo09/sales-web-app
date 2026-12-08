@@ -1139,3 +1139,38 @@ main {
     padding: 0.55rem 0.65rem;
   }
 }
+
+/* Fix flex overflow agar kategori tidak mendorong halaman melebar ke kanan */
+.min-w-0 {
+  min-width: 0 !important;
+}
+
+.category-bar-hybrid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.category-scroll-wrap {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.category-pills-track {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  padding: 2px 24px 4px 2px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.category-pills-track .filter-chip {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
