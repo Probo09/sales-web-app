@@ -10,7 +10,7 @@ let categorySheetKeyword = "";
 
 // Tombol "Kategori" muncul otomatis jika jumlah kategori lebih dari angka ini.
 // Ubah sementara ke 0 jika ingin langsung mengetes Bottom Sheet saat kategori masih 3.
-const CATEGORY_SHEET_THRESHOLD = 5;
+const CATEGORY_SHEET_THRESHOLD = 0;
 
 const CartToast = Swal.mixin({
   toast: true,
