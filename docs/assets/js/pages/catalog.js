@@ -20,7 +20,7 @@ const PRODUCTS_CACHE_TTL_MS = 15 * 60 * 1000; // 15 menit
 // Gambar bawaan jika kolom foto_url kosong atau link gambar rusak.
 // Bisa pakai file lokal ("assets/img/placeholder-produk.jpg") atau URL mentah Cloudinary.
 const DEFAULT_PRODUCT_IMAGE =
-  "https://res.cloudinary.com/dcwzi7qt/image/upload/v1796794810/Gemini_Generated_Image_ifd3kfifd3kfifd3.jpg";
+  "https://res.cloudinary.com/dcwzi7qt/image/upload/v1796809997/default.jpg";
 
 // Tombol "Kategori" muncul otomatis jika jumlah kategori lebih dari angka ini.
 const CATEGORY_SHEET_THRESHOLD = 0;
