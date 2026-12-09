@@ -269,17 +269,17 @@ function renderCategoryFilters() {
     totalBadge.textContent = categories.length;
   }
 
-  const chipCategories = ["SEMUA", ...categories.map((c) => c.name)];
+  // Hanya tampilkan daftar kategori produk di bar geser (tanpa chip "Semua Produk")
+  const chipCategories = categories.map((c) => c.name);
 
   container.innerHTML = chipCategories
     .map((cat) => {
       const isActive = cat === activeCategory;
-      const label = cat === "SEMUA" ? "Semua Produk" : escapeHtml(cat);
       const icon = getCategoryIcon(cat);
       return `
       <button type="button" class="filter-chip d-inline-flex align-items-center gap-2 flex-shrink-0 ${isActive ? "active" : ""}" data-category="${escapeHtml(cat)}">
         <i class="bi ${icon}"></i>
-        <span>${label}</span>
+        <span>${escapeHtml(cat)}</span>
       </button>
     `;
     })
@@ -338,16 +338,22 @@ function renderCategorySheetGrid() {
 }
 
 function selectCategory(categoryName, closeSheet = false) {
-  activeCategory = categoryName;
+  // Jika mengetuk chip yang sedang aktif di bar geser, lepas filter (kembali ke SEMUA)
+  if (!closeSheet && activeCategory === categoryName) {
+    activeCategory = "SEMUA";
+  } else {
+    activeCategory = categoryName;
+  }
+
   visibleCount = PRODUCTS_PER_PAGE;
   renderCategoryFilters();
   renderProducts();
 
   const container = document.getElementById("categoryFilter");
-  if (container) {
+  if (container && activeCategory !== "SEMUA") {
     const activeBtn = Array.from(
       container.querySelectorAll("button[data-category]"),
-    ).find((btn) => btn.dataset.category === categoryName);
+    ).find((btn) => btn.dataset.category === activeCategory);
     if (activeBtn) {
       activeBtn.scrollIntoView({
         behavior: "smooth",
