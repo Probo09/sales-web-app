@@ -422,6 +422,14 @@ function renderLoadMoreControl(totalFiltered, shownCount) {
   }
 }
 
+function formatSoldCount(count) {
+  const num = Number(count) || 0;
+  if (num >= 1000) {
+    return `${(num / 1000).toFixed(1).replace(/\.0$/, "").replace(".", ",")}rb`;
+  }
+  return String(num);
+}
+
 function renderProducts() {
   const grid = document.getElementById("productGrid");
   const cartMap = new Map(getCart().map((item) => [item.id_produk, item.qty]));
@@ -452,6 +460,7 @@ function renderProducts() {
   grid.innerHTML = visibleProducts
     .map((product) => {
       const stok = Number(product.stok_sisa) || 0;
+      const terjual = Number(product.terjual) || 0;
       const isHabis = stok <= 0;
       const qtyInCart = cartMap.get(product.id_produk) || 0;
       const hargaNormal = Number(product.harga_normal) || 0;
@@ -472,6 +481,13 @@ function renderProducts() {
         btnClass = "btn-add-cart in-cart";
       }
 
+      let statusBadgeHtml = "";
+      if (isHabis) {
+        statusBadgeHtml = `<span class="badge-stock position-absolute bottom-0 end-0 m-2">Habis</span>`;
+      } else if (terjual > 0) {
+        statusBadgeHtml = `<span class="badge-stock position-absolute bottom-0 end-0 m-2"><i class="bi bi-bag-check me-1"></i>Terjual ${formatSoldCount(terjual)}</span>`;
+      }
+
       return `
       <div class="col-6 col-md-4 col-lg-3">
         <div class="product-card h-100 d-flex flex-column">
@@ -484,9 +500,7 @@ function renderProducts() {
               onerror="handleProductImageError(this)"
             />
             ${diskonPersen > 0 ? `<span class="badge-discount position-absolute top-0 start-0 m-2">Hemat ${diskonPersen}%</span>` : ""}
-            <span class="badge-stock position-absolute bottom-0 end-0 m-2">
-              ${isHabis ? "Habis" : `Sisa ${stok}`}
-            </span>
+            ${statusBadgeHtml}
           </div>
           <div class="p-2 p-sm-3 d-flex flex-column flex-grow-1">
             <div class="product-category mb-1">${escapeHtml(product.kategori || "Umum")}</div>

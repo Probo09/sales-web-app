@@ -87,6 +87,24 @@ function renderCheckout() {
     .map((item) => {
       const lineTotal = item.harga_jual * item.qty;
       const thumbSrc = getCheckoutThumbUrl(item.foto_url);
+      const rawStok = item.stok_sisa ?? item.max_stok;
+      const hasStokInfo =
+        rawStok !== undefined && rawStok !== null && rawStok !== "";
+      const stokSisa = hasStokInfo ? Number(rawStok) || 0 : null;
+
+      let stokBadgeHtml = "";
+      if (hasStokInfo) {
+        if (stokSisa <= 0) {
+          stokBadgeHtml = `<span class="mx-1">•</span><span class="text-danger fw-semibold">Stok habis</span>`;
+        } else if (stokSisa <= 5) {
+          stokBadgeHtml = `<span class="mx-1">•</span><span class="text-warning fw-semibold">Sisa stok: ${stokSisa}</span>`;
+        } else {
+          stokBadgeHtml = `<span class="mx-1">•</span><span class="text-success">Sisa stok: ${stokSisa}</span>`;
+        }
+      }
+
+      const isMaxQty = hasStokInfo && item.qty >= stokSisa;
+
       return `
       <div class="d-flex gap-3 align-items-center pb-3 border-bottom">
         <img
@@ -99,12 +117,14 @@ function renderCheckout() {
         />
         <div class="flex-grow-1 min-w-0">
           <div class="fw-bold small text-truncate">${escapeHtml(item.nama_produk)}</div>
-          <div class="text-muted small mb-2">${formatRupiah(item.harga_jual)} / unit</div>
+          <div class="text-muted small mb-2">
+            ${formatRupiah(item.harga_jual)} / unit${stokBadgeHtml}
+          </div>
           <div class="d-flex align-items-center justify-content-between gap-2">
             <div class="qty-stepper">
               <button type="button" aria-label="Kurangi" onclick="handleQtyChange('${escapeHtml(item.id_produk)}', -1)">-</button>
               <span>${item.qty}</span>
-              <button type="button" aria-label="Tambah" onclick="handleQtyChange('${escapeHtml(item.id_produk)}', 1)">+</button>
+              <button type="button" aria-label="Tambah" ${isMaxQty ? "disabled" : ""} onclick="handleQtyChange('${escapeHtml(item.id_produk)}', 1)">+</button>
             </div>
             <div class="fw-bold small text-primary">${formatRupiah(lineTotal)}</div>
           </div>

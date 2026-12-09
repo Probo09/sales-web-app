@@ -34,7 +34,9 @@ function addToCart(product) {
       };
     }
     existing.qty += 1;
-    existing.stok_sisa = maxStok; // Sinkronkan stok terbaru dari API
+    existing.stok_sisa = maxStok;
+    existing.foto_url = product.foto_url || "";
+    existing.harga_jual = Number(product.harga_jual) || 0;
   } else {
     cart.push({
       id_produk: product.id_produk,
