@@ -1,9 +1,15 @@
 /**
  * Logika halaman checkout (docs/checkout.html).
  * Sudah diselaraskan dengan OrderService.js, ProductService.js, dan invoice.html.
+ * Dilengkapi optimasi thumbnail Cloudinary (WebP w_200) dan fallback placeholder.
  */
 
 let appliedVoucher = null; // Format: { kode, diskon, min_belanja }
+
+// Gambar bawaan jika kolom foto_url kosong atau link gambar rusak.
+// Bisa memakai file lokal ("assets/img/placeholder-produk.jpg") atau URL mentah Cloudinary.
+const DEFAULT_PRODUCT_IMAGE =
+  "https://res.cloudinary.com/dcwzi7qt/image/upload/v1796809997/default.jpg";
 
 document.addEventListener("DOMContentLoaded", initCheckoutPage);
 
@@ -31,6 +37,35 @@ function initCheckoutPage() {
   renderCheckout();
 }
 
+function optimizeCloudinaryUrl(rawUrl, width = 200) {
+  const url = String(rawUrl || "").trim();
+  if (!url) return "";
+
+  if (
+    url.includes("res.cloudinary.com") &&
+    url.includes("/image/upload/") &&
+    !url.includes("/image/upload/f_auto")
+  ) {
+    return url.replace(
+      "/image/upload/",
+      `/image/upload/f_auto,q_auto,w_${width},c_limit/`,
+    );
+  }
+
+  return url;
+}
+
+function getCheckoutThumbUrl(rawUrl) {
+  const optimized = optimizeCloudinaryUrl(rawUrl, 200);
+  return optimized || optimizeCloudinaryUrl(DEFAULT_PRODUCT_IMAGE, 200);
+}
+
+function handleCheckoutImageError(img) {
+  if (img.dataset.fallbackApplied === "1") return;
+  img.dataset.fallbackApplied = "1";
+  img.src = optimizeCloudinaryUrl(DEFAULT_PRODUCT_IMAGE, 200);
+}
+
 function renderCheckout() {
   const summary = getCartSummary();
   const emptyState = document.getElementById("emptyCartState");
@@ -51,9 +86,17 @@ function renderCheckout() {
   listEl.innerHTML = summary.items
     .map((item) => {
       const lineTotal = item.harga_jual * item.qty;
+      const thumbSrc = getCheckoutThumbUrl(item.foto_url);
       return `
       <div class="d-flex gap-3 align-items-center pb-3 border-bottom">
-        <img src="${escapeHtml(item.foto_url)}" alt="${escapeHtml(item.nama_produk)}" class="checkout-thumb" />
+        <img
+          src="${escapeHtml(thumbSrc)}"
+          alt="${escapeHtml(item.nama_produk)}"
+          class="checkout-thumb flex-shrink-0"
+          loading="lazy"
+          decoding="async"
+          onerror="handleCheckoutImageError(this)"
+        />
         <div class="flex-grow-1 min-w-0">
           <div class="fw-bold small text-truncate">${escapeHtml(item.nama_produk)}</div>
           <div class="text-muted small mb-2">${formatRupiah(item.harga_jual)} / unit</div>
