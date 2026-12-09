@@ -1,6 +1,7 @@
 /**
  * Logika halaman katalog produk modern (docs/index.html).
  * Mendukung skeleton loading, cache localStorage, pagination "Muat Lebih Banyak",
+ * optimasi URL gambar Cloudinary (WebP otomatis) + fallback placeholder,
  * chip kategori hybrid + Bottom Sheet, indikator keranjang, dan progress bar ongkir.
  */
 
@@ -10,13 +11,18 @@ let searchKeyword = "";
 let categorySheetKeyword = "";
 
 // Konfigurasi pagination & cache
-const PRODUCTS_PER_PAGE = 2;
+// Catatan: Ubah ke 16 saat 100+ produk sudah masuk ke Google Sheets
+const PRODUCTS_PER_PAGE = 12;
 let visibleCount = PRODUCTS_PER_PAGE;
 const PRODUCTS_CACHE_KEY = "sms_products_cache_v1";
 const PRODUCTS_CACHE_TTL_MS = 15 * 60 * 1000; // 15 menit
 
+// Gambar bawaan jika kolom foto_url kosong atau link gambar rusak.
+// Bisa pakai file lokal ("assets/img/placeholder-produk.jpg") atau URL mentah Cloudinary.
+const DEFAULT_PRODUCT_IMAGE =
+  "https://res.cloudinary.com/dcwzi7qt/image/upload/v1796794810/Gemini_Generated_Image_ifd3kfifd3kfifd3.jpg";
+
 // Tombol "Kategori" muncul otomatis jika jumlah kategori lebih dari angka ini.
-// Ubah sementara ke 0 jika ingin langsung mengetes Bottom Sheet saat kategori masih 3.
 const CATEGORY_SHEET_THRESHOLD = 0;
 
 const CartToast = Swal.mixin({
@@ -90,6 +96,35 @@ function initCatalogPage() {
 
   renderCartIndicators();
   loadProducts();
+}
+
+function optimizeCloudinaryUrl(rawUrl, width = 600) {
+  const url = String(rawUrl || "").trim();
+  if (!url) return "";
+
+  if (
+    url.includes("res.cloudinary.com") &&
+    url.includes("/image/upload/") &&
+    !url.includes("/image/upload/f_auto")
+  ) {
+    return url.replace(
+      "/image/upload/",
+      `/image/upload/f_auto,q_auto,w_${width},c_limit/`,
+    );
+  }
+
+  return url;
+}
+
+function getOptimizedProductImage(rawUrl, width = 600) {
+  const optimized = optimizeCloudinaryUrl(rawUrl, width);
+  return optimized || optimizeCloudinaryUrl(DEFAULT_PRODUCT_IMAGE, width);
+}
+
+function handleProductImageError(img) {
+  if (img.dataset.fallbackApplied === "1") return;
+  img.dataset.fallbackApplied = "1";
+  img.src = optimizeCloudinaryUrl(DEFAULT_PRODUCT_IMAGE, 600);
 }
 
 function readProductsCache() {
@@ -419,6 +454,7 @@ function renderProducts() {
         hargaNormal > hargaJual
           ? Math.round(((hargaNormal - hargaJual) / hargaNormal) * 100)
           : 0;
+      const imgSrc = getOptimizedProductImage(product.foto_url, 600);
 
       let btnText = '<i class="bi bi-bag-plus me-1"></i> Tambah';
       let btnClass = "btn-add-cart";
@@ -435,10 +471,11 @@ function renderProducts() {
         <div class="product-card h-100 d-flex flex-column">
           <div class="product-img-wrap position-relative">
             <img
-              src="${escapeHtml(product.foto_url)}"
+              src="${escapeHtml(imgSrc)}"
               alt="${escapeHtml(product.nama_produk)}"
               loading="lazy"
               decoding="async"
+              onerror="handleProductImageError(this)"
             />
             ${diskonPersen > 0 ? `<span class="badge-discount position-absolute top-0 start-0 m-2">Hemat ${diskonPersen}%</span>` : ""}
             <span class="badge-stock position-absolute bottom-0 end-0 m-2">
