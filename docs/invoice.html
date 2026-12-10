@@ -33,23 +33,32 @@
   <body>
     <!-- Navbar Ringkas (Otomatis hilang saat cetak PDF) -->
     <nav class="navbar navbar-glass sticky-top py-2 d-print-none">
-      <div class="container">
+      <div class="container flex-nowrap gap-2">
         <a
-          class="navbar-brand d-flex align-items-center gap-2"
+          class="navbar-brand d-flex align-items-center gap-2 min-w-0 me-0"
           href="index.html"
         >
-          <span class="brand-icon"><i class="bi bi-life-preserver"></i></span>
-          <span id="brandName">Samudra Marine Supply</span>
+          <span class="brand-logo-nav flex-shrink-0">
+            <img
+              src="https://res.cloudinary.com/dcwzi7qt/image/upload/v1796876507/logo.jpg"
+              alt="Logo Samudra Marine Supply"
+              class="w-100 h-100 object-fit-contain"
+              loading="eager"
+              decoding="async"
+            />
+          </span>
+          <span id="brandName" class="fw-bold text-truncate">
+            Samudra Marine Supply
+          </span>
         </a>
-        <div class="d-flex align-items-center gap-2">
-          <a
-            href="index.html"
-            class="btn btn-cart-nav btn-sm d-inline-flex align-items-center gap-1"
-          >
-            <i class="bi bi-arrow-left"></i>
-            <span>Katalog</span>
-          </a>
-        </div>
+
+        <a
+          href="index.html"
+          class="btn btn-cart-nav btn-sm d-inline-flex align-items-center gap-1 flex-shrink-0"
+        >
+          <i class="bi bi-arrow-left"></i>
+          <span>Katalog</span>
+        </a>
       </div>
     </nav>
 

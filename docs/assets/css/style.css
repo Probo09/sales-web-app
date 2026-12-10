@@ -1250,3 +1250,90 @@ main {
     print-color-adjust: exact;
   }
 }
+
+/* Header Halaman Sekunder (Checkout, Invoice, Voucher) */
+.nav-page-title {
+  color: #0b2545;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.btn-nav-back {
+  background: #f0f9ff;
+  color: #0b2545;
+  border: 1px solid rgba(3, 105, 161, 0.22);
+  border-radius: 12px;
+  height: 40px;
+  padding: 0 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.btn-nav-back:hover {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #0369a1;
+}
+
+.btn-nav-back:active {
+  transform: scale(0.96);
+}
+
+.btn-nav-accent {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid rgba(249, 115, 22, 0.35);
+}
+
+.btn-nav-accent:hover {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #f97316;
+}
+
+/* Bingkai Logo Cloudinary di Navbar Halaman Sekunder */
+.brand-logo-nav {
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(11, 37, 69, 0.14);
+  box-shadow: 0 2px 6px rgba(11, 37, 69, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.navbar-glass .navbar-brand {
+  color: #0b2545;
+  font-size: 1rem;
+}
+
+/* Penyesuaian ukuran teks nama toko di HP kecil agar tombol Katalog tetap lega */
+@media (max-width: 400px) {
+  .navbar-glass .navbar-brand {
+    font-size: 0.9rem;
+  }
+}
+
+/* Pastikan tombol Katalog konsisten dengan tema Marine Navy */
+.btn-cart-nav {
+  background: linear-gradient(135deg, #0b2545 0%, #0369a1 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.42rem 0.85rem;
+  font-weight: 600;
+}
+
+.btn-cart-nav:hover {
+  background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%);
+  color: #ffffff;
+}
