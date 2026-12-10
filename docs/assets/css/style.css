@@ -1337,3 +1337,140 @@ main {
   background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%);
   color: #ffffff;
 }
+
+/* =========================================================
+   PRINT / SAVE AS PDF — INVOICE 1 HALAMAN A4
+   ========================================================= */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 11.5px !important;
+    line-height: 1.4 !important;
+  }
+
+  nav,
+  footer,
+  .d-print-none {
+    display: none !important;
+  }
+
+  main.container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .invoice-paper {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    border-radius: 10px !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Kop Surat tetap 2 kolom horizontal */
+  .invoice-header {
+    padding: 16px 20px !important;
+  }
+
+  .invoice-header .row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .invoice-header .col-sm-7 {
+    flex: 0 0 62% !important;
+    max-width: 62% !important;
+  }
+
+  .invoice-header .col-sm-5 {
+    flex: 0 0 38% !important;
+    max-width: 38% !important;
+    text-align: right !important;
+  }
+
+  .invoice-logo-badge {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  /* Isi nota lebih padat & anti-terpotong */
+  .invoice-body {
+    padding: 16px 20px !important;
+  }
+
+  /* Kunci Data Pembeli & Detail Transaksi tetap berdampingan di A4 */
+  .invoice-meta-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    margin-bottom: 14px !important;
+  }
+
+  .invoice-meta-left {
+    flex: 0 0 58% !important;
+    max-width: 58% !important;
+  }
+
+  .invoice-meta-right {
+    flex: 0 0 42% !important;
+    max-width: 42% !important;
+  }
+
+  .invoice-table-wrap {
+    overflow: visible !important;
+    margin-bottom: 14px !important;
+  }
+
+  .invoice-table {
+    font-size: 11px !important;
+  }
+
+  .invoice-table th,
+  .invoice-table td {
+    padding: 6px 8px !important;
+    vertical-align: middle !important;
+  }
+
+  /* Kunci Catatan & Ringkasan Total tetap berdampingan di A4 */
+  .invoice-summary-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .invoice-summary-note {
+    order: 1 !important;
+    flex: 0 0 55% !important;
+    max-width: 55% !important;
+  }
+
+  .invoice-summary-totals {
+    order: 2 !important;
+    flex: 0 0 45% !important;
+    max-width: 45% !important;
+  }
+
+  tr,
+  .invoice-meta-box {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
