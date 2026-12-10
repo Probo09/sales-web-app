@@ -1174,3 +1174,61 @@ main {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* Navbar Frosted Glass + Tombol Ikon Tema Maritim */
+.navbar-frosted {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.btn-nav-icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.btn-nav-icon:active {
+  transform: scale(0.95);
+}
+
+.btn-nav-invoice {
+  background: #f0f9ff;
+  color: #0b2545;
+  border: 1px solid rgba(3, 105, 161, 0.22);
+}
+
+.btn-nav-invoice:hover {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #0369a1;
+}
+
+.btn-nav-cart {
+  background: linear-gradient(135deg, #0b2545 0%, #0369a1 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 4px 10px rgba(11, 37, 69, 0.22);
+}
+
+.btn-nav-cart:hover {
+  background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%);
+  color: #ffffff;
+}
+
+.nav-cart-badge {
+  background: #f97316;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 2px solid #ffffff;
+  padding: 0.22em 0.48em;
+}

@@ -18,45 +18,60 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
       rel="stylesheet"
     />
-    <link href="assets/css/style.css?v=7" rel="stylesheet" />
+    <link href="assets/css/style.css?v=8" rel="stylesheet" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://res.cloudinary.com/dcwzi7qt/image/upload/v1796876507/logo.jpg"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="https://res.cloudinary.com/NAMA_CLOUD/image/upload/f_png,q_auto,w_180,h_180,c_fit/v123456/logo-samudra.png"
+    />
   </head>
   <body>
     <!-- Navbar Frosted Glass -->
-    <nav class="navbar navbar-glass sticky-top py-2">
-      <div class="container flex-nowrap gap-2">
-        <a
-          class="navbar-brand d-flex align-items-center gap-2 me-auto mb-0 min-w-0"
-          href="index.html"
-        >
-          <span class="brand-icon"><i class="bi bi-life-preserver"></i></span>
-          <span id="brandName">Samudra Marine Supply</span>
-        </a>
-        <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
-          <span
-            id="refBadge"
-            class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 px-sm-3 py-1 py-sm-2 d-none"
-          ></span>
+    <nav class="navbar sticky-top navbar-frosted py-2">
+      <div class="container">
+        <div class="d-flex align-items-center gap-2 w-100">
+          <!-- Kolom Pencarian Produk -->
+          <div class="input-group search-pill flex-grow-1 min-w-0">
+            <span class="input-group-text text-muted">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              id="searchInput"
+              class="form-control form-control-sm"
+              placeholder="Cari lampu, tali tambang, pancing..."
+              aria-label="Cari produk"
+            />
+          </div>
+
+          <!-- Tombol Ikon Invoice (Tema Marine Navy Outline) -->
           <a
             href="invoice.html"
-            class="btn btn-cart-nav btn-sm d-inline-flex align-items-center gap-1"
-            title="Cek Invoice & Status Pesanan"
+            class="btn btn-nav-icon btn-nav-invoice d-inline-flex align-items-center justify-content-center flex-shrink-0"
+            title="Cek Invoice"
+            aria-label="Cek Invoice"
           >
-            <i class="bi bi-receipt-cutoff text-primary"></i>
-            <span class="small"
-              ><span class="d-none d-sm-inline">Cek </span>Invoice</span
-            >
+            <i class="bi bi-receipt-cutoff"></i>
           </a>
+
+          <!-- Tombol Ikon Keranjang (Tema Marine Navy + Badge Safety Orange) -->
           <a
             href="checkout.html"
-            class="btn btn-cart-nav btn-sm position-relative d-inline-flex align-items-center gap-1"
+            class="btn btn-nav-icon btn-nav-cart position-relative d-inline-flex align-items-center justify-content-center flex-shrink-0"
+            title="Keranjang Belanja"
+            aria-label="Keranjang Belanja"
           >
-            <i class="bi bi-box-seam-fill text-primary"></i>
-            <span class="small">Keranjang</span>
+            <i class="bi bi-bag-fill"></i>
             <span
               id="navCartCount"
-              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
-              >0</span
+              class="nav-cart-badge position-absolute top-0 start-100 translate-middle badge rounded-pill"
             >
+              0
+            </span>
           </a>
         </div>
       </div>
@@ -70,12 +85,31 @@
           style="z-index: 2"
         >
           <div class="col-lg-7">
-            <div class="d-flex flex-wrap gap-2 mb-3">
-              <span class="hero-pill">
-                <i class="bi bi-patch-check-fill text-warning"></i>
-                Supplier Langsung dari Pabrik
-              </span>
+            <!-- Identitas Perusahaan: Logo + Nama Toko + Pill -->
+            <!-- Identitas Perusahaan: Logo + Nama Toko -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div
+                class="bg-white rounded-circle p-1 shadow-sm flex-shrink-0 d-flex align-items-center justify-content-center overflow-hidden"
+                style="width: 64px; height: 64px"
+              >
+                <img
+                  src="https://res.cloudinary.com/dcwzi7qt/image/upload/v1796876507/logo.jpg"
+                  alt="Logo Samudra Marine Supply"
+                  class="w-100 h-100 object-fit-contain"
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
+              <div class="min-w-0">
+                <div
+                  id="brandName"
+                  class="fw-bold text-white fs-4 lh-sm text-truncate"
+                >
+                  Samudra Marine Supply
+                </div>
+              </div>
             </div>
+
             <h1 class="h2 fw-bold mb-2">
               Pengadaan Perlengkapan Kapal
               <span class="text-warning">Lebih Murah & Siap Kirim</span>
@@ -405,49 +439,32 @@
     </section>
 
     <!-- Konten Katalog -->
-    <main id="katalogSection" class="container">
-      <div class="row g-2 g-md-3 align-items-center mb-4">
-        <div class="col-md-5">
-          <div class="input-group search-pill">
-            <span class="input-group-text text-muted"
-              ><i class="bi bi-search"></i
-            ></span>
-            <input
-              type="text"
-              id="searchInput"
-              class="form-control form-control-sm"
-              placeholder="Cari life jacket, lifebuoy, tali tambang, lampu..."
-            />
-          </div>
-        </div>
+    <main id="katalogSection" class="container" style="scroll-margin-top: 72px">
+      <!-- Baris Kategori Lebar Penuh -->
+      <div class="category-bar-hybrid d-flex align-items-center gap-2 mb-4">
+        <button
+          type="button"
+          id="btnOpenCategorySheet"
+          class="btn btn-category-sheet d-none align-items-center gap-1 flex-shrink-0"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#categoryBottomSheet"
+          aria-controls="categoryBottomSheet"
+        >
+          <i class="bi bi-grid-fill"></i>
+          <span>Pilih Kategori</span>
+          <span
+            id="categoryTotalBadge"
+            class="badge rounded-pill bg-warning text-dark ms-1"
+            >0</span
+          >
+        </button>
 
-        <div class="col-md-7">
-          <div class="category-bar-hybrid d-flex align-items-center gap-2">
-            <button
-              type="button"
-              id="btnOpenCategorySheet"
-              class="btn btn-category-sheet d-none align-items-center gap-1 flex-shrink-0"
-              data-bs-toggle="offcanvas"
-              data-bs-target="#categoryBottomSheet"
-              aria-controls="categoryBottomSheet"
-            >
-              <i class="bi bi-grid-fill"></i>
-              <span>Pilih Kategori</span>
-              <span
-                id="categoryTotalBadge"
-                class="badge rounded-pill bg-warning text-dark ms-1"
-                >0</span
-              >
-            </button>
-
-            <div class="category-scroll-wrap flex-grow-1 min-w-0">
-              <div
-                id="categoryFilter"
-                class="category-pills-track d-flex align-items-center gap-2"
-              >
-                <!-- Chip kategori diisi otomatis oleh catalog.js -->
-              </div>
-            </div>
+        <div class="category-scroll-wrap flex-grow-1 min-w-0">
+          <div
+            id="categoryFilter"
+            class="category-pills-track d-flex align-items-center gap-2"
+          >
+            <!-- Chip kategori diisi otomatis oleh catalog.js -->
           </div>
         </div>
       </div>
