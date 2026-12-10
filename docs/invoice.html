@@ -18,7 +18,17 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
       rel="stylesheet"
     />
-    <link href="assets/css/style.css?=v3" rel="stylesheet" />
+    <link href="assets/css/style.css?=v4" rel="stylesheet" />
+
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://res.cloudinary.com/dcwzi7qt/image/upload/v1796876507/logo.jpg"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="https://res.cloudinary.com/dcwzi7qt/image/upload/v1796876507/logo.jpg"
+    />
   </head>
   <body>
     <!-- Navbar Ringkas (Otomatis hilang saat cetak PDF) -->
@@ -123,18 +133,26 @@
         <header class="invoice-header">
           <div class="row g-3 align-items-center justify-content-between">
             <div class="col-sm-7">
-              <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="brand-icon"
-                  ><i class="bi bi-life-preserver"></i
-                ></span>
-                <span class="fw-bold fs-5" id="invStoreName"
-                  >Samudra Marine Supply</span
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="invoice-logo-badge bg-white rounded-circle p-1 shadow-sm flex-shrink-0 d-flex align-items-center justify-content-center overflow-hidden"
                 >
-              </div>
-              <div class="small text-white-50">
-                Supplier Perlengkapan Kapal, Safety Laut & Navigasi
+                  <img
+                    src="https://res.cloudinary.com/dcwzi7qt/image/upload/v1796876507/logo.jpg"
+                    alt="Logo Samudra Marine Supply"
+                    class="w-100 h-100 object-fit-contain"
+                    crossorigin="anonymous"
+                    loading="eager"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <div class="fw-bold fs-4 lh-sm" id="invStoreName">
+                    Samudra Marine Supply
+                  </div>
+                </div>
               </div>
             </div>
+
             <div class="col-sm-5 text-sm-end">
               <div
                 class="text-uppercase small text-white-50 fw-semibold"
