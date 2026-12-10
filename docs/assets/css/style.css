@@ -1207,16 +1207,14 @@ main {
 }
 
 .btn-nav-invoice:hover {
-  background: #e0f2fe;
-  color: #0369a1;
-  border-color: #0369a1;
+  background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%);
+  color: #ffffff;
 }
 
 .btn-nav-cart {
-  background: linear-gradient(135deg, #0b2545 0%, #0369a1 100%);
-  color: #ffffff;
-  border: none;
-  box-shadow: 0 4px 10px rgba(11, 37, 69, 0.22);
+  background: #f0f9ff;
+  color: #0b2545;
+  border: 1px solid rgba(3, 105, 161, 0.22);
 }
 
 .btn-nav-cart:hover {
