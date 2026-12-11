@@ -1484,3 +1484,16 @@ main {
 #btnClearSearch:hover {
   color: #dc2626 !important;
 }
+
+/* Animasi halus pergantian placeholder kolom pencarian */
+#searchInput::placeholder {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+  opacity: 0.78;
+}
+
+#searchInput.placeholder-fade::placeholder {
+  opacity: 0;
+  transform: translateY(-3px);
+}

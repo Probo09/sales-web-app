@@ -35,6 +35,78 @@ const CartToast = Swal.mixin({
 
 document.addEventListener("DOMContentLoaded", initCatalogPage);
 
+let placeholderKeywords = [
+  "Cari life jacket SOLAS...",
+  "Cari lifebuoy ring kapal...",
+  "Cari tali tambang PP...",
+  "Cari lampu suar / flare...",
+  "Cari perlengkapan safety laut...",
+];
+let placeholderIndex = 0;
+let placeholderInterval = null;
+
+function formatPlaceholderLabel(productName) {
+  const cleanName = (productName || "").trim();
+  if (!cleanName) return "Cari perlengkapan kapal...";
+  const shortName =
+    cleanName.length > 28 ? `${cleanName.slice(0, 27).trim()}...` : cleanName;
+  return `Cari ${shortName}...`;
+}
+
+function updateSearchPlaceholderFromProducts(products) {
+  if (!Array.isArray(products) || products.length === 0) return;
+
+  // Ambil maksimal 8 nama produk unik secara acak agar bervariasi
+  const uniqueNames = [
+    ...new Set(
+      products
+        .map((p) => (p.nama_produk || "").trim())
+        .filter((name) => name.length > 0),
+    ),
+  ];
+
+  if (uniqueNames.length === 0) return;
+
+  const shuffled = uniqueNames.sort(() => Math.random() - 0.5).slice(0, 8);
+  placeholderKeywords = shuffled.map(formatPlaceholderLabel);
+  placeholderIndex = 0;
+
+  const searchInput = document.getElementById("searchInput");
+  if (
+    searchInput &&
+    document.activeElement !== searchInput &&
+    !searchInput.value.trim()
+  ) {
+    searchInput.placeholder = placeholderKeywords[0];
+  }
+}
+
+function startRotatingSearchPlaceholder() {
+  const searchInput = document.getElementById("searchInput");
+  if (!searchInput) return;
+
+  if (placeholderInterval) clearInterval(placeholderInterval);
+
+  placeholderInterval = setInterval(() => {
+    // Jangan ganti teks jika user sedang fokus mengetik atau kolom sudah terisi
+    if (
+      document.activeElement === searchInput ||
+      searchInput.value.trim().length > 0 ||
+      placeholderKeywords.length <= 1
+    ) {
+      return;
+    }
+
+    searchInput.classList.add("placeholder-fade");
+
+    setTimeout(() => {
+      placeholderIndex = (placeholderIndex + 1) % placeholderKeywords.length;
+      searchInput.placeholder = placeholderKeywords[placeholderIndex];
+      searchInput.classList.remove("placeholder-fade");
+    }, 240);
+  }, 3200);
+}
+
 function initCatalogPage() {
   const brandEl = document.getElementById("brandName");
   if (brandEl) {
@@ -201,6 +273,8 @@ function initCatalogPage() {
 
   renderCartIndicators();
   loadProducts();
+
+  startRotatingSearchPlaceholder();
 }
 
 function optimizeCloudinaryUrl(rawUrl, width = 600) {
@@ -287,6 +361,7 @@ async function loadProducts(forceRefresh = false) {
 
   if (cachedProducts && cachedProducts.length > 0) {
     allProducts = cachedProducts;
+    updateSearchPlaceholderFromProducts(allProducts);
     renderCategoryFilters();
     renderProducts();
     renderedFromCache = true;
