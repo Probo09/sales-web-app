@@ -1594,3 +1594,25 @@ main {
     padding-bottom: 0;
   }
 }
+
+/* Transisi halus floating dock saat bertemu footer */
+.mobile-floating-dock {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.mobile-floating-dock.dock-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(18px);
+}
+
+/* Pertahankan posisi tengah horizontal di layar komputer saat memudar turun */
+@media (min-width: 768px) {
+  .mobile-floating-dock.dock-hidden {
+    transform: translate(-50%, 18px);
+  }
+}

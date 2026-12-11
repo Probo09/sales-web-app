@@ -274,6 +274,64 @@ function initCatalogPage() {
   renderCartIndicators();
   loadProducts();
 
+  initFloatingDockAutoHide();
+
+  const dockItems = document.querySelectorAll(
+    ".mobile-floating-dock .dock-item",
+  );
+  let isDockScrolling = false;
+  let dockScrollTimer = null;
+
+  function clearDockActiveState() {
+    dockItems.forEach((el) => el.classList.remove("active"));
+  }
+
+  dockItems.forEach((item) => {
+    item.addEventListener("click", (e) => {
+      clearDockActiveState();
+      item.classList.add("active");
+
+      if (item.getAttribute("href") === "#katalogSection") {
+        const katalogEl = document.getElementById("katalogSection");
+        if (katalogEl) {
+          e.preventDefault();
+          isDockScrolling = true;
+          clearTimeout(dockScrollTimer);
+
+          katalogEl.scrollIntoView({ behavior: "smooth", block: "start" });
+
+          // Jaga status aktif selama animasi smooth scroll berlangsung (~750 ms)
+          dockScrollTimer = setTimeout(() => {
+            isDockScrolling = false;
+          }, 750);
+        }
+      }
+    });
+  });
+
+  // Matikan status aktif ketika pengguna menggulir halaman naik atau turun
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (isDockScrolling) return;
+      clearDockActiveState();
+    },
+    { passive: true },
+  );
+
+  // Langsung matikan juga jika pengguna menyentuh layar / memutar scroll saat animasi berjalan
+  ["wheel", "touchmove"].forEach((evtName) => {
+    window.addEventListener(
+      evtName,
+      () => {
+        isDockScrolling = false;
+        clearTimeout(dockScrollTimer);
+        clearDockActiveState();
+      },
+      { passive: true },
+    );
+  });
+
   startRotatingSearchPlaceholder();
 }
 
@@ -765,4 +823,24 @@ function escapeHtml(text) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+function initFloatingDockAutoHide() {
+  const dock = document.querySelector(".mobile-floating-dock");
+  const footer = document.querySelector(".site-footer");
+  if (!dock || !footer || !("IntersectionObserver" in window)) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        dock.classList.toggle("dock-hidden", entry.isIntersecting);
+      });
+    },
+    {
+      root: null,
+      threshold: 0.05, // Mulai memudar begitu 5% bagian atas footer masuk layar
+    },
+  );
+
+  observer.observe(footer);
 }
