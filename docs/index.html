@@ -36,16 +36,32 @@
         <div class="d-flex align-items-center gap-2 w-100">
           <!-- Kolom Pencarian Produk -->
           <div class="input-group search-pill flex-grow-1 min-w-0">
-            <span class="input-group-text text-muted">
-              <i class="bi bi-search"></i>
+            <span class="input-group-text text-muted pe-2">
+              <i id="searchIcon" class="bi bi-search"></i>
+              <span
+                id="searchSpinner"
+                class="spinner-border spinner-border-sm text-primary d-none"
+                role="status"
+                aria-hidden="true"
+              ></span>
             </span>
             <input
-              type="text"
+              type="search"
               id="searchInput"
-              class="form-control form-control-sm"
-              placeholder="Cari lampu, tali tambang, pancing..."
+              class="form-control form-control-sm ps-1"
+              placeholder="Cari life jacket, lifebuoy, tali tambang..."
+              enterkeyhint="search"
               aria-label="Cari produk"
             />
+            <button
+              type="button"
+              id="btnClearSearch"
+              class="btn btn-link text-muted text-decoration-none px-2 d-none"
+              title="Hapus pencarian"
+              aria-label="Hapus pencarian"
+            >
+              <i class="bi bi-x-circle-fill"></i>
+            </button>
           </div>
 
           <!-- Tombol Ikon Invoice (Tema Marine Navy Outline) -->
@@ -468,6 +484,24 @@
         </div>
       </div>
 
+      <div
+        id="searchResultInfo"
+        class="d-none align-items-center justify-content-between gap-2 bg-light border rounded-3 px-3 py-2 mb-3 small"
+      >
+        <span id="searchResultText" class="text-dark"></span>
+        <button
+          type="button"
+          id="btnResetSearchInline"
+          class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill"
+        >
+          Reset
+        </button>
+      </div>
+
+      <div id="productGrid" class="row g-3 g-md-4">
+        <!-- Skeleton shimmer & kartu produk dirender oleh catalog.js -->
+      </div>
+
       <div id="productGrid" class="row g-3 g-md-4">
         <!-- Skeleton shimmer & kartu produk dirender oleh catalog.js -->
       </div>
@@ -609,6 +643,6 @@
     <script src="assets/js/core/config.js?v=1"></script>
     <script src="assets/js/core/api.js"></script>
     <script src="assets/js/core/cart.js"></script>
-    <script src="assets/js/pages/catalog.js?v=11"></script>
+    <script src="assets/js/pages/catalog.js?v=14"></script>
   </body>
 </html>

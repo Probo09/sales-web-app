@@ -36,24 +36,129 @@ const CartToast = Swal.mixin({
 document.addEventListener("DOMContentLoaded", initCatalogPage);
 
 function initCatalogPage() {
-  document.getElementById("brandName").textContent = APP_SETTINGS.NAMA_TOKO;
+  const brandEl = document.getElementById("brandName");
+  if (brandEl) {
+    brandEl.textContent = APP_SETTINGS.NAMA_TOKO;
+  }
+
   const freeOngkirEl = document.getElementById("freeOngkirText");
   if (freeOngkirEl) {
     freeOngkirEl.textContent = formatRupiah(APP_SETTINGS.MIN_GRATIS_ONGKIR);
   }
 
   const activeRef = getActiveReferral();
-  if (activeRef !== "ORGANIC") {
-    const refBadge = document.getElementById("refBadge");
+  const refBadge = document.getElementById("refBadge");
+  if (activeRef !== "ORGANIC" && refBadge) {
     refBadge.innerHTML = `<i class="bi bi-person-badge me-1"></i>${escapeHtml(activeRef)}`;
     refBadge.classList.remove("d-none");
   }
 
-  document.getElementById("searchInput").addEventListener("input", (e) => {
-    searchKeyword = e.target.value.trim().toLowerCase();
+  const searchInput = document.getElementById("searchInput");
+  const searchIcon = document.getElementById("searchIcon");
+  const searchSpinner = document.getElementById("searchSpinner");
+  const btnClearSearch = document.getElementById("btnClearSearch");
+  const btnResetSearchInline = document.getElementById("btnResetSearchInline");
+  let searchDebounceTimer = null;
+
+  function setSearchLoadingState(isLoading) {
+    if (searchIcon) searchIcon.classList.toggle("d-none", isLoading);
+    if (searchSpinner) searchSpinner.classList.toggle("d-none", !isLoading);
+  }
+
+  function renderSearchSkeleton() {
+    const grid = document.getElementById("productGrid");
+    if (!grid) return;
+    grid.innerHTML = Array.from({ length: 4 })
+      .map(
+        () => `
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="skeleton" style="aspect-ratio: 1 / 1;"></div>
+            <div class="card-body p-2 p-sm-3">
+              <div class="skeleton mb-2" style="height: 12px; width: 45%;"></div>
+              <div class="skeleton mb-2" style="height: 16px; width: 90%;"></div>
+              <div class="skeleton" style="height: 28px; width: 100%;"></div>
+            </div>
+          </div>
+        </div>`,
+      )
+      .join("");
+  }
+
+  function scrollToCatalogIfNeeded() {
+    const katalogEl = document.getElementById("katalogSection");
+    if (!katalogEl) return;
+
+    // Hanya scroll otomatis jika katalog masih berada di bawah pandangan layar (misal saat di atas Hero Banner)
+    const rect = katalogEl.getBoundingClientRect();
+    if (rect.top > 110 || rect.top < -200) {
+      katalogEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function executeProductSearch(shouldScroll = true) {
+    clearTimeout(searchDebounceTimer);
+    setSearchLoadingState(false);
     visibleCount = PRODUCTS_PER_PAGE;
-    renderProducts();
-  });
+    renderProducts(); // otomatis memperbarui banner hasil pencarian
+    if (shouldScroll && searchKeyword) {
+      scrollToCatalogIfNeeded();
+    }
+  }
+
+  function resetProductSearch() {
+    if (searchInput) searchInput.value = "";
+    searchKeyword = "";
+    if (btnClearSearch) btnClearSearch.classList.add("d-none");
+    executeProductSearch(false);
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      const rawVal = e.target.value;
+      searchKeyword = rawVal.trim().toLowerCase();
+
+      if (btnClearSearch) {
+        btnClearSearch.classList.toggle("d-none", rawVal.length === 0);
+      }
+
+      clearTimeout(searchDebounceTimer);
+
+      if (!searchKeyword) {
+        executeProductSearch(false);
+        return;
+      }
+
+      // Tampilkan loading spinner & skeleton singkat agar terasa responsif di HP
+      setSearchLoadingState(true);
+      renderSearchSkeleton();
+
+      searchDebounceTimer = setTimeout(() => {
+        executeProductSearch(true);
+      }, 380);
+    });
+
+    // Jika pengguna menekan tombol Enter / Cari di keyboard HP, langsung tampilkan & tutup keyboard
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchKeyword = searchInput.value.trim().toLowerCase();
+        executeProductSearch(true);
+        searchInput.blur();
+      }
+    });
+  }
+
+  if (btnClearSearch) {
+    btnClearSearch.addEventListener("click", () => {
+      resetProductSearch();
+      if (searchInput) searchInput.focus();
+    });
+  }
+
+  if (btnResetSearchInline) {
+    btnResetSearchInline.addEventListener("click", resetProductSearch);
+  }
 
   // Event klik chip kategori (horizontal)
   const filterContainer = document.getElementById("categoryFilter");
@@ -430,6 +535,22 @@ function formatSoldCount(count) {
   return String(num);
 }
 
+function updateSearchResultBanner(totalMatch) {
+  const infoBox = document.getElementById("searchResultInfo");
+  const infoText = document.getElementById("searchResultText");
+  if (!infoBox || !infoText) return;
+
+  if (!searchKeyword) {
+    infoBox.classList.add("d-none");
+    infoBox.classList.remove("d-flex");
+    return;
+  }
+
+  infoText.innerHTML = `Ditemukan <strong>${totalMatch}</strong> produk untuk "<strong>${escapeHtml(searchKeyword)}</strong>"`;
+  infoBox.classList.remove("d-none");
+  infoBox.classList.add("d-flex");
+}
+
 function renderProducts() {
   const grid = document.getElementById("productGrid");
   const cartMap = new Map(getCart().map((item) => [item.id_produk, item.qty]));
@@ -454,6 +575,9 @@ function renderProducts() {
     renderLoadMoreControl(0, 0);
     return;
   }
+
+  // Sesuaikan "filtered" dengan nama variabel hasil filter di renderProducts() Anda (misal: filteredProducts)
+  updateSearchResultBanner(filtered.length);
 
   const visibleProducts = filtered.slice(0, visibleCount);
 

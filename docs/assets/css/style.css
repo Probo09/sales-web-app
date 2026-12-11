@@ -1474,3 +1474,13 @@ main {
     page-break-inside: avoid !important;
   }
 }
+
+/* Hilangkan tombol silang bawaan browser pada input type="search" */
+#searchInput::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#btnClearSearch:hover {
+  color: #dc2626 !important;
+}
