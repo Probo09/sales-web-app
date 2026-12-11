@@ -1497,3 +1497,100 @@ main {
   opacity: 0;
   transform: translateY(-3px);
 }
+
+/* =========================================================
+   MOBILE FLOATING DOCK PERMANEN (KHUSUS LAYAR HP)
+   ========================================================= */
+.mobile-floating-dock {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 18px;
+  background: rgba(11, 37, 69, 0.94); /* Marine Navy Glass */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px rgba(11, 37, 69, 0.28);
+}
+
+.mobile-floating-dock .dock-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.15s ease;
+}
+
+.mobile-floating-dock .dock-item i {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.mobile-floating-dock .dock-item:active {
+  transform: scale(0.95);
+}
+
+/* Tab aktif dengan highlight Safety Orange */
+.mobile-floating-dock .dock-item.active {
+  background: rgba(249, 115, 22, 0.18);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.mobile-floating-dock .dock-item.active i {
+  color: #f97316;
+}
+
+/* Ruang aman bawah khusus layar HP agar footer tidak tertutup dock */
+@media (max-width: 767.98px) {
+}
+/* Tampilan Komputer/Laptop (>= 768px): Kapsul ringkas melayang di tengah bawah */
+@media (min-width: 768px) {
+  .mobile-floating-dock {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 20px;
+    width: max-content;
+    padding: 6px 8px;
+    border-radius: 999px;
+    gap: 6px;
+  }
+
+  .mobile-floating-dock .dock-item {
+    flex: 0 0 auto;
+    flex-direction: row;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
+  .mobile-floating-dock .dock-item:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+
+  /* Hilangkan ruang putih di bawah footer */
+  body {
+    padding-bottom: 0;
+  }
+}

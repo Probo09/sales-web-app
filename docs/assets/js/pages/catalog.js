@@ -741,40 +741,20 @@ function handleAddToCart(idProduk) {
 }
 
 function renderCartIndicators() {
-  const summary = getCartSummary();
-  const navBadge = document.getElementById("navCartCount");
-  const stickyBar = document.getElementById("stickyCartBar");
-  const progressBar = document.getElementById("ongkirProgressBar");
+  const cart = typeof getCart === "function" ? getCart() : [];
+  const totalQty = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
 
-  if (summary.totalQty > 0) {
-    navBadge.textContent = summary.totalQty;
-    navBadge.classList.remove("d-none");
-  } else {
-    navBadge.classList.add("d-none");
+  const navCartCount = document.getElementById("navCartCount");
+  if (navCartCount) {
+    navCartCount.textContent = totalQty;
+    navCartCount.classList.toggle("d-none", totalQty === 0);
   }
 
-  if (summary.totalQty === 0) {
-    stickyBar.classList.add("d-none");
-    return;
-  }
-
-  stickyBar.classList.remove("d-none");
-  document.getElementById("stickyTotalQty").textContent = summary.totalQty;
-  document.getElementById("stickySubtotal").textContent = formatRupiah(
-    summary.subtotal,
-  );
-
-  const pct = Math.min(
-    100,
-    Math.round((summary.subtotal / APP_SETTINGS.FREE_ONGKIR_MIN) * 100),
-  );
-  progressBar.style.width = `${pct}%`;
-
-  const ongkirInfo = document.getElementById("stickyOngkirInfo");
-  if (summary.isGratisOngkir) {
-    ongkirInfo.innerHTML = `<span class="text-info fw-semibold"><i class="bi bi-stars me-1"></i>Gratis Ongkir aktif untuk pesanan ini!</span>`;
-  } else {
-    ongkirInfo.textContent = `Tambah ${formatRupiah(summary.sisaGratisOngkir)} lagi untuk Gratis Ongkir`;
+  // Otomatis aktif jika Anda menambahkan tab Keranjang di floating dock
+  const dockCartCount = document.getElementById("dockCartCount");
+  if (dockCartCount) {
+    dockCartCount.textContent = totalQty;
+    dockCartCount.classList.toggle("d-none", totalQty === 0);
   }
 }
 
