@@ -9,6 +9,8 @@ let allProducts = [];
 let activeCategory = "SEMUA";
 let searchKeyword = "";
 let categorySheetKeyword = "";
+let activeSalesPhone = "";
+let activeSalesName = "";
 
 // Konfigurasi pagination & cache
 // Catatan: Ubah ke 16 saat 100+ produk sudah masuk ke Google Sheets
@@ -119,10 +121,14 @@ function initCatalogPage() {
   }
 
   const activeRef = getActiveReferral();
-  const refBadge = document.getElementById("refBadge");
-  if (activeRef !== "ORGANIC" && refBadge) {
-    refBadge.innerHTML = `<i class="bi bi-person-badge me-1"></i>${escapeHtml(activeRef)}`;
-    refBadge.classList.remove("d-none");
+  if (activeRef !== "ORGANIC") {
+    loadActiveSalesContact(activeRef);
+
+    const refBadge = document.getElementById("refBadge");
+    if (refBadge) {
+      refBadge.innerHTML = `<i class="bi bi-person-badge me-1"></i>${escapeHtml(activeRef)}`;
+      refBadge.classList.remove("d-none");
+    }
   }
 
   const searchInput = document.getElementById("searchInput");
@@ -697,20 +703,106 @@ function renderProducts() {
     return matchCategory && matchSearch;
   });
 
-  if (filtered.length === 0) {
-    grid.innerHTML = `
-      <div class="col-12 text-center py-5 text-muted">
-        <i class="bi bi-search fs-1 d-block mb-2 opacity-50"></i>
-        <div class="fw-semibold">Produk tidak ditemukan</div>
-        <div class="small">Coba kata kunci atau kategori lainnya.</div>
-      </div>
-    `;
-    renderLoadMoreControl(0, 0);
-    return;
+  // Update banner hasil pencarian lebih dulu agar tetap akurat saat hasil = 0
+  if (typeof updateSearchResultBanner === "function") {
+    updateSearchResultBanner(filtered.length);
   }
 
-  // Sesuaikan "filtered" dengan nama variabel hasil filter di renderProducts() Anda (misal: filteredProducts)
-  updateSearchResultBanner(filtered.length);
+  if (filtered.length === 0) {
+    const searchInputEl = document.getElementById("searchInput");
+    const displayKeyword =
+      (searchInputEl && searchInputEl.value.trim()) ||
+      (searchKeyword || "").trim();
+    const hasSearch = Boolean(displayKeyword);
+    const hasCategoryFilter = activeCategory !== "SEMUA";
+    const waUrl = buildWhatsAppProductInquiryUrl(
+      displayKeyword,
+      activeCategory,
+    );
+
+    const titleText = hasSearch
+      ? `Produk "${escapeHtml(displayKeyword)}" Belum Ditemukan`
+      : "Belum Ada Produk di Kategori Ini";
+
+    const descText = hasSearch
+      ? "Sebagian Produk mungkin belum tampil di katalog online. Tanyakan langsung via WhatsApp untuk cek langsung stok gudang."
+      : "Silakan pilih kategori lain atau tanyakan langsung via WhatsApp untuk informasi lebih lanjut.";
+
+    grid.innerHTML = `
+      <div class="col-12">
+        <div class="checkout-card p-4 p-md-5 text-center my-2">
+          <div
+            class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary mb-3"
+            style="width: 64px; height: 64px"
+          >
+            <i class="bi bi-search fs-3"></i>
+          </div>
+          <h3 class="h6 fw-bold text-dark mb-2">${titleText}</h3>
+          <p class="text-muted small mx-auto mb-4" style="max-width: 460px">
+            ${descText}
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a
+              id="btnEmptyWaConsult"
+              href="${waUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-wa-consult rounded-3 fw-semibold d-inline-flex align-items-center gap-2 px-4 py-2"
+            >
+              <i class="bi bi-whatsapp fs-5"></i>
+              <span>Tanya Stok via WhatsApp</span>
+            </a>
+            ${
+              hasSearch || hasCategoryFilter
+                ? `<button
+                    type="button"
+                    id="btnEmptyResetFilter"
+                    class="btn btn-outline-secondary rounded-3 fw-semibold d-inline-flex align-items-center gap-2 px-3 py-2"
+                  >
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <span>Tampilkan Semua Produk</span>
+                  </button>`
+                : ""
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    renderLoadMoreControl(0, 0);
+
+    const btnEmptyReset = document.getElementById("btnEmptyResetFilter");
+    if (btnEmptyReset) {
+      btnEmptyReset.addEventListener("click", () => {
+        const btnClearSearch = document.getElementById("btnClearSearch");
+        if (searchInputEl) searchInputEl.value = "";
+        if (btnClearSearch) btnClearSearch.classList.add("d-none");
+
+        searchKeyword = "";
+
+        if (typeof selectCategory === "function") {
+          selectCategory("SEMUA", false);
+        } else {
+          activeCategory = "SEMUA";
+          if (typeof renderCategoryChips === "function") {
+            renderCategoryChips();
+          } else {
+            document
+              .querySelectorAll("#categoryFilter [data-category]")
+              .forEach((btn) => {
+                btn.classList.toggle(
+                  "active",
+                  btn.dataset.category === "SEMUA",
+                );
+              });
+          }
+          renderProducts();
+        }
+      });
+    }
+
+    return;
+  }
 
   const visibleProducts = filtered.slice(0, visibleCount);
 
@@ -843,4 +935,85 @@ function initFloatingDockAutoHide() {
   );
 
   observer.observe(footer);
+}
+
+async function loadActiveSalesContact(refCode) {
+  const cleanRef = String(refCode || "")
+    .trim()
+    .toUpperCase();
+  if (!cleanRef || cleanRef === "ORGANIC") return;
+
+  const cacheKey = `sms_sales_contact_${cleanRef}`;
+  try {
+    const cached = sessionStorage.getItem(cacheKey);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      activeSalesPhone = parsed.no_wa || "";
+      activeSalesName = parsed.nama_sales || "";
+      return;
+    }
+
+    const res = await apiGet("getSalesByRef", { ref: cleanRef });
+    if (res && res.data && res.data.is_referral) {
+      activeSalesPhone = res.data.no_wa || "";
+      activeSalesName = res.data.nama_sales || "";
+      sessionStorage.setItem(
+        cacheKey,
+        JSON.stringify({
+          no_wa: activeSalesPhone,
+          nama_sales: activeSalesName,
+        }),
+      );
+
+      // Update tautan tombol WA langsung jika tampilan pencarian kosong sudah terbuka
+      const emptyWaBtn = document.getElementById("btnEmptyWaConsult");
+      if (emptyWaBtn) {
+        emptyWaBtn.href = buildWhatsAppProductInquiryUrl(
+          searchKeyword,
+          activeCategory,
+        );
+      }
+    }
+  } catch (err) {
+    console.warn("Gagal memuat WA sales referral, menggunakan WA pusat:", err);
+  }
+}
+
+function buildWhatsAppProductInquiryUrl(keyword, category = "") {
+  const fallbackAdminPhone =
+    (typeof APP_SETTINGS !== "undefined" &&
+      (APP_SETTINGS.WA_PUSAT ||
+        APP_SETTINGS.ADMIN_WA ||
+        APP_SETTINGS.NO_WA ||
+        APP_SETTINGS.WHATSAPP)) ||
+    "628814099105";
+
+  // Prioritaskan nomor WA milik kode referral jika tersedia
+  const targetPhone = activeSalesPhone || fallbackAdminPhone;
+
+  const cleanPhone = String(targetPhone).replace(/\D/g, "").replace(/^0/, "62");
+
+  const storeName =
+    (typeof APP_SETTINGS !== "undefined" && APP_SETTINGS.NAMA_TOKO) ||
+    "Samudra Marine Supply";
+
+  const greetingTarget = activeSalesName
+    ? `Kak ${activeSalesName} (${storeName})`
+    : `Admin ${storeName}`;
+
+  const cleanKeyword = (keyword || "").trim();
+  const isDefaultCat =
+    !category || /^(all|semua)$/i.test(String(category).trim());
+  const catNote = !isDefaultCat ? ` (kategori: ${category})` : "";
+
+  const activeRef =
+    typeof getActiveReferral === "function" ? getActiveReferral() : "ORGANIC";
+  const refNote =
+    activeRef && activeRef !== "ORGANIC" ? ` [Ref: ${activeRef}]` : "";
+
+  const message = cleanKeyword
+    ? `Halo ${greetingTarget}, saya mencari produk "${cleanKeyword}"${catNote} di katalog online namun belum ditemukan. Apakah barang tersebut tersedia?${refNote}`
+    : `Halo ${greetingTarget}, saya ingin menanyakan ketersediaan perlengkapan kapal${catNote}.${refNote}`;
+
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }

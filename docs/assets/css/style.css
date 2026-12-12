@@ -1616,3 +1616,35 @@ main {
     transform: translate(-50%, 18px);
   }
 }
+
+/* Tombol Konsultasi WhatsApp saat Pencarian Kosong */
+.btn.btn-wa-consult,
+.btn-wa-consult {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  background-color: #16a34a;
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.24);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.btn.btn-wa-consult:hover,
+.btn.btn-wa-consult:focus,
+.btn-wa-consult:hover,
+.btn-wa-consult:focus {
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+  background-color: #15803d;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.32);
+}
+
+.btn.btn-wa-consult:active,
+.btn-wa-consult:active {
+  background: linear-gradient(135deg, #166534 0%, #14532d 100%);
+  background-color: #166534;
+  transform: scale(0.97);
+  color: #ffffff !important;
+}
